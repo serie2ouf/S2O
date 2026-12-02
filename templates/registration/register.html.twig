@@ -1,20 +1,184 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Inscription{% endblock %}
 
 {% block body %}
-    <h1>Register</h1>
+<style>
+    .s2o-auth-card {
+        max-width: 480px;
+        margin: 0 auto;
+        overflow: hidden;
+    }
 
-    {{ form_errors(registrationForm) }}
+    .s2o-auth-card:hover {
+        transform: none;
+        box-shadow: var(--s2o-pop);
+    }
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.nomUtilisateur) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+    /* En-tête noir à petits symboles rouges, comme le bandeau */
+    .s2o-auth-head {
+        padding: 1.4rem 1.5rem;
+        background-color: var(--s2o-ink);
+        background-image: var(--s2o-symbols);
+        background-size: 56px 56px;
+        border-bottom: 2px solid var(--s2o-ink);
+        color: #fff;
+    }
 
-        <button type="submit" class="btn">Register</button>
-    {{ form_end(registrationForm) }}
+    .s2o-auth-head h1 {
+        margin: 0;
+        font-size: 2rem;
+        color: #fff;
+    }
+
+    .s2o-auth-head p {
+        margin: .25rem 0 0;
+        color: #c9cdd8;
+        font-size: .95rem;
+    }
+
+    .s2o-form .form-label {
+        font-family: 'Exo 2', sans-serif;
+        font-style: italic;
+        font-weight: 700;
+        color: var(--s2o-ink);
+        margin-bottom: .35rem;
+    }
+
+    .s2o-form .input-group-text {
+        background: var(--s2o-ink);
+        border: 2px solid var(--s2o-ink);
+        color: var(--s2o-blue-hot);
+        border-radius: .35rem 0 0 .35rem;
+    }
+
+    .s2o-form .input-group .form-control {
+        border-radius: 0 .35rem .35rem 0;
+        border-left: 0;
+    }
+
+    .s2o-form .input-group:focus-within .input-group-text {
+        background: var(--s2o-red);
+        border-color: var(--s2o-red);
+        color: #fff;
+    }
+
+    .s2o-hint {
+        font-size: .82rem;
+        color: var(--s2o-muted);
+        margin-top: .3rem;
+    }
+
+    /* Messages d'erreur (liste Symfony ou invalid-feedback Bootstrap) */
+    .s2o-form ul,
+    .s2o-form .invalid-feedback {
+        display: block;
+        list-style: none;
+        margin: .4rem 0 0;
+        padding: 0;
+        font-size: .88rem;
+        font-weight: 700;
+        color: var(--s2o-red-dark);
+    }
+
+    .s2o-form ul li::before {
+        content: "\F333"; /* bi-exclamation-circle-fill */
+        font-family: "bootstrap-icons";
+        margin-right: .35rem;
+    }
+
+    .s2o-form .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: .1rem;
+    }
+
+    .s2o-form .form-check-label {
+        font-size: .92rem;
+    }
+
+    .s2o-auth-foot {
+        padding: 1rem 1.5rem;
+        background: var(--s2o-steel-3);
+        border-top: 2px solid var(--s2o-border);
+        text-align: center;
+        font-size: .92rem;
+    }
+
+    .s2o-auth-foot a {
+        font-weight: 700;
+        color: var(--s2o-red);
+        text-decoration: none;
+    }
+
+    .s2o-auth-foot a:hover {
+        color: var(--s2o-red-dark);
+        text-decoration: underline;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="s2o-card s2o-auth-card">
+
+        <div class="s2o-auth-head">
+            <h1 class="s2o-display">Rejoins la communauté</h1>
+            <p>Crée ton compte pour noter et suivre tes animes.</p>
+        </div>
+
+        {{ form_start(registrationForm, {attr: {class: 's2o-form p-4', novalidate: 'novalidate'}}) }}
+
+            {# Erreurs globales du formulaire #}
+            {% if not registrationForm.vars.valid and registrationForm.vars.errors|length %}
+                <div class="mb-3">{{ form_errors(registrationForm) }}</div>
+            {% endif %}
+
+            {# Nom d'utilisateur #}
+            <div class="mb-3">
+                {{ form_label(registrationForm.nomUtilisateur, 'Nom d’utilisateur') }}
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                    {{ form_widget(registrationForm.nomUtilisateur, {attr: {class: 'form-control', placeholder: 'Ton pseudo', autocomplete: 'username'}}) }}
+                </div>
+                {{ form_errors(registrationForm.nomUtilisateur) }}
+            </div>
+
+            {# Email #}
+            <div class="mb-3">
+                {{ form_label(registrationForm.email, 'Adresse e-mail') }}
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                    {{ form_widget(registrationForm.email, {attr: {class: 'form-control', placeholder: 'toi@exemple.fr', autocomplete: 'email'}}) }}
+                </div>
+                {{ form_errors(registrationForm.email) }}
+            </div>
+
+            {# Mot de passe #}
+            <div class="mb-3">
+                {{ form_label(registrationForm.plainPassword, 'Mot de passe') }}
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    {{ form_widget(registrationForm.plainPassword, {attr: {class: 'form-control', placeholder: '6 caractères minimum'}}) }}
+                </div>
+                <div class="s2o-hint">Au moins 6 caractères.</div>
+                {{ form_errors(registrationForm.plainPassword) }}
+            </div>
+
+            {# Conditions #}
+            <div class="form-check mb-4">
+                {{ form_widget(registrationForm.agreeTerms, {attr: {class: 'form-check-input'}}) }}
+                {{ form_label(registrationForm.agreeTerms, "J'accepte les conditions d'utilisation", {label_attr: {class: 'form-check-label'}}) }}
+                {{ form_errors(registrationForm.agreeTerms) }}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                <i class="bi bi-person-plus-fill me-1"></i> Créer mon compte
+            </button>
+
+        {{ form_end(registrationForm) }}
+
+        <div class="s2o-auth-foot">
+            Déjà inscrit ? <a href="{{ path('app_login') }}">Connecte-toi</a>
+        </div>
+    </div>
+</div>
 {% endblock %}

@@ -1,38 +1,205 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Connexion{% endblock %}
 
 {% block body %}
-    <form method="post">
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
+<style>
+    /* Mêmes styles que la page d'inscription :
+       à déplacer dans theme.css pour ne pas les dupliquer */
+    .s2o-auth-card {
+        max-width: 480px;
+        margin: 0 auto;
+        overflow: hidden;
+    }
 
-        {% if app.user %}
+    .s2o-auth-card:hover {
+        transform: none;
+        box-shadow: var(--s2o-pop);
+    }
+
+    .s2o-auth-head {
+        padding: 1.4rem 1.5rem;
+        background-color: var(--s2o-ink);
+        background-image: var(--s2o-symbols);
+        background-size: 56px 56px;
+        border-bottom: 2px solid var(--s2o-ink);
+        color: #fff;
+    }
+
+    .s2o-auth-head h1 {
+        margin: 0;
+        font-size: 2rem;
+        color: #fff;
+    }
+
+    .s2o-auth-head p {
+        margin: .25rem 0 0;
+        color: #c9cdd8;
+        font-size: .95rem;
+    }
+
+    .s2o-form .form-label {
+        font-family: 'Exo 2', sans-serif;
+        font-style: italic;
+        font-weight: 700;
+        color: var(--s2o-ink);
+        margin-bottom: .35rem;
+    }
+
+    .s2o-form .input-group-text {
+        background: var(--s2o-ink);
+        border: 2px solid var(--s2o-ink);
+        color: var(--s2o-blue-hot);
+        border-radius: .35rem 0 0 .35rem;
+    }
+
+    .s2o-form .input-group .form-control {
+        border-radius: 0 .35rem .35rem 0;
+        border-left: 0;
+    }
+
+    .s2o-form .input-group:focus-within .input-group-text {
+        background: var(--s2o-red);
+        border-color: var(--s2o-red);
+        color: #fff;
+    }
+
+    .s2o-form .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: .1rem;
+    }
+
+    .s2o-form .form-check-label {
+        font-size: .92rem;
+    }
+
+    /* Message d'erreur de connexion */
+    .s2o-alert {
+        display: flex;
+        align-items: flex-start;
+        gap: .6rem;
+        padding: .75rem 1rem;
+        background: #fde3e7;
+        border: 2px solid var(--s2o-red-dark);
+        border-radius: .35rem;
+        color: var(--s2o-red-dark);
+        font-weight: 700;
+        font-size: .92rem;
+    }
+
+    .s2o-alert i {
+        margin-top: .1rem;
+    }
+
+    /* Message "déjà connecté" */
+    .s2o-info {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .75rem 1rem;
+        background: var(--s2o-blue-soft);
+        border: 2px solid var(--s2o-blue-dark);
+        border-radius: .35rem;
+        color: var(--s2o-ink);
+        font-size: .92rem;
+    }
+
+    .s2o-info a {
+        font-weight: 700;
+        color: var(--s2o-red);
+    }
+
+    .s2o-auth-foot {
+        padding: 1rem 1.5rem;
+        background: var(--s2o-steel-3);
+        border-top: 2px solid var(--s2o-border);
+        text-align: center;
+        font-size: .92rem;
+    }
+
+    .s2o-auth-foot a {
+        font-weight: 700;
+        color: var(--s2o-red);
+        text-decoration: none;
+    }
+
+    .s2o-auth-foot a:hover {
+        color: var(--s2o-red-dark);
+        text-decoration: underline;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="s2o-card s2o-auth-card">
+
+        <div class="s2o-auth-head">
+            <h1 class="s2o-display">Content de te revoir</h1>
+            <p>Connecte-toi pour retrouver ta liste d’animes.</p>
+        </div>
+
+        <form method="post" class="s2o-form p-4">
+
+            {% if error %}
+                <div class="s2o-alert mb-3" role="alert">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>{{ error.messageKey|trans(error.messageData, 'security') }}</span>
+                </div>
+            {% endif %}
+
+            {% if app.user %}
+                <div class="s2o-info mb-3">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>
+                        Connecté en tant que {{ app.user.userIdentifier }},
+                        <a href="{{ logout_path() }}">Déconnexion</a>
+                    </span>
+                </div>
+            {% endif %}
+
+            {# Email #}
             <div class="mb-3">
-                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+                <label for="username" class="form-label">Adresse e-mail</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                    <input type="email" value="{{ last_username }}" name="_username" id="username"
+                           class="form-control" placeholder="toi@exemple.fr"
+                           autocomplete="email" required autofocus>
+                </div>
             </div>
-        {% endif %}
 
-        <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-        <label for="username">Email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
-        <label for="password">Password</label>
-        <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-        {#
-            Uncomment this section and add a remember_me option below your firewall to activate remember me functionality.
-            See https://symfony.com/doc/current/security/remember_me.html
-
-            <div class="checkbox mb-3">
-                <input type="checkbox" name="_remember_me" id="_remember_me">
-                <label for="_remember_me">Remember me</label>
+            {# Mot de passe #}
+            <div class="mb-3">
+                <label for="password" class="form-label">Mot de passe</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input type="password" name="_password" id="password"
+                           class="form-control" placeholder="Ton mot de passe"
+                           autocomplete="current-password" required>
+                </div>
             </div>
-        #}
 
-        <button class="btn btn-lg btn-primary" type="submit">
-            Sign in
-        </button>
-    </form>
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+            {#
+                Décommente cette section et ajoute l'option remember_me à ton firewall
+                pour activer "Se souvenir de moi".
+                Voir https://symfony.com/doc/current/security/remember_me.html
+
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" name="_remember_me" id="_remember_me">
+                    <label for="_remember_me" class="form-check-label">Se souvenir de moi</label>
+                </div>
+            #}
+
+            <button class="btn btn-primary w-100 py-2 mt-2" type="submit">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Se connecter
+            </button>
+        </form>
+
+        <div class="s2o-auth-foot">
+            Pas encore de compte ? <a href="{{ path('app_register') }}">Inscris-toi</a>
+        </div>
+    </div>
+</div>
 {% endblock %}

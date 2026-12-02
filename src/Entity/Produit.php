@@ -29,8 +29,8 @@ class Produit
     #[ORM\Column(length: 255)]
     private ?string $descProduit = null;
 
-    #[ORM\Column(type: Types::BLOB, nullable: true)]
-    private mixed $imageProduit = null;
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imageProduit = null;
 
     public function getId(): ?int
     {
@@ -97,12 +97,12 @@ class Produit
         return $this;
     }
 
-    public function getImageProduit(): mixed
+    public function getImageProduit(): ?string
     {
         return $this->imageProduit;
     }
 
-    public function setImageProduit(mixed $imageProduit): static
+    public function setImageProduit(?string $imageProduit): static
     {
         $this->imageProduit = $imageProduit;
 

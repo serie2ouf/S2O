@@ -1,42 +1,52 @@
+/* =========================================================
+   SERIE2OUF — design.css
+   Fond gris anthracite RAL 7016 · bandeau noir à petits symboles rouges
+   Footer presque noir · Rouge au survol et sur la page active
+   ========================================================= */
+
 :root {
-  /* Couleurs vives tirées du logo */
-  --s2o-red: #c8102e;
-  --s2o-red-hot: #f0382d;
-  --s2o-red-dark: #8a0b20;
-  --s2o-blue: #19b4ff;
-  --s2o-gold: #ffc928;
+  --s2o-red: #e4002b;
+  --s2o-red-hot: #ff2d3f;
+  --s2o-red-dark: #b00020;
+  --s2o-blue: #0a7cff;
+  --s2o-blue-hot: #2f9bff;
+  --s2o-blue-dark: #0657b8;
+  --s2o-blue-soft: #dcecff;
 
-  /* Le noir du logo : utilisé UNIQUEMENT derrière le logo pour qu'il ressorte */
-  --s2o-night: #16171b;
+  --s2o-ink: #0d0e12;
+  --s2o-ink-2: #1c1e25;
 
-  /* Gris foncés (header) */
-  --s2o-slate: #383b45;
-  --s2o-slate-2: #4b4f5c;
-  --s2o-slate-3: #5d6270;
-
-  /* Gris clairs (footer, menus déroulants, fond) */
-  --s2o-steel: #d9dce3;
-  --s2o-steel-2: #c6cad3;
-  --s2o-steel-3: #f3f4f7;
-
-  /* Zone de contenu */
-  --s2o-bg: #eceef2;
+  --s2o-bg: #383e42;          /* RAL 7016 gris anthracite */
+  --s2o-footer-bg: #0d0e12;   /* footer plus sombre que le fond */
   --s2o-surface: #ffffff;
-  --s2o-border: #d9dce3;
-  --s2o-text: #1f2128;
-  --s2o-muted: #666b78;
+  --s2o-border: #cfd3db;
+  --s2o-text: #16181d;        /* texte DANS les cartes / formulaires */
+  --s2o-text-on-bg: #eef0f3;  /* texte posé directement sur le fond */
+  --s2o-muted: #5f6472;
+  --s2o-muted-on-bg: #aeb3c0;
 
-  --s2o-bolt: linear-gradient(90deg, var(--s2o-blue), var(--s2o-red) 55%, var(--s2o-gold));
-  --s2o-cut: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  --s2o-cut-lg: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  /* Alias de compatibilité avec l'ancien code */
+  --s2o-gold: var(--s2o-red-hot);
+  --s2o-night: var(--s2o-ink);
+  --s2o-slate: var(--s2o-ink-2);
+  --s2o-slate-2: var(--s2o-ink-2);
+  --s2o-slate-3: #3a3d49;
+  --s2o-steel: #dfe2e8;
+  --s2o-steel-2: #c8ccd5;
+  --s2o-steel-3: #f4f5f7;
+
+  /* Petits symboles rouges du bandeau (étoiles à 4 branches) */
+  --s2o-symbols: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath fill='%23e4002b' d='M14 7l2.2 4.8L21 14l-4.8 2.2L14 21l-2.2-4.8L7 14l4.8-2.2z'/%3E%3Cpath fill='%23e4002b' fill-opacity='.55' d='M42 35l1.6 3.4L47 40l-3.4 1.6L42 45l-1.6-3.4L37 40l3.4-1.6z'/%3E%3C/svg%3E");
+
+  --s2o-pop: 4px 4px 0 var(--s2o-ink);
 
   --bs-primary: var(--s2o-red);
-  --bs-primary-rgb: 200, 16, 46;
+  --bs-primary-rgb: 228, 0, 43;
   --bs-body-font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   --bs-body-bg: var(--s2o-bg);
-  --bs-body-color: var(--s2o-text);
-  --bs-link-color: var(--s2o-red);
-  --bs-link-hover-color: var(--s2o-red-dark);
+  --bs-body-color: var(--s2o-text-on-bg);
+  --bs-link-color: var(--s2o-red-hot);
+  --bs-link-hover-color: #ff6b78;
 }
 
 html,
@@ -45,197 +55,268 @@ body {
   padding: 0;
 }
 
+/* Fond : un gris anthracite uni */
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  /* rayures en diagonale multicolores, comme les éclats du logo */
-  background:
-    repeating-linear-gradient(115deg,
-      transparent 0 60px,
-      rgba(25, 180, 255, .07) 60px 62px,
-      transparent 62px 100px,
-      rgba(200, 16, 46, .06) 100px 102px,
-      transparent 102px 130px,
-      rgba(255, 201, 40, .12) 130px 132px),
-    var(--s2o-bg);
+  background: var(--s2o-bg);
+  background-image: none;
+  color: var(--s2o-text-on-bg);
 }
 
 main {
   flex: 1 0 auto;
 }
 
+/* Titres : blancs sur le fond sombre */
 h1, h2, h3, h4, h5,
 .s2o-display {
   font-family: 'Exo 2', sans-serif;
   font-style: italic;
   font-weight: 800;
-  letter-spacing: .01em;
+  color: #fff;
 }
 
-/* ===== Boutons : coupés en biais ===== */
+/* Dans les zones blanches, on garde du texte foncé */
+.s2o-card, .s2o-card h1, .s2o-card h2, .s2o-card h3, .s2o-card h4, .s2o-card h5,
+.card, .card h1, .card h2, .card h3, .card h4, .card h5,
+.form-control, .form-select, .s2o-dropdown, .table-light,
+.modal-content, .modal-content h1, .modal-content h2, .modal-content h3,
+.modal-content h4, .modal-content h5 {
+  color: var(--s2o-text);
+}
+
+.text-muted,
+.form-text {
+  color: var(--s2o-muted-on-bg) !important;
+}
+
+.s2o-card .text-muted, .card .text-muted, .modal-content .text-muted,
+.s2o-card .form-text, .card .form-text {
+  color: var(--s2o-muted) !important;
+}
+
+/* Liens dans les zones blanches : rouge plus foncé, plus lisible */
+.s2o-card a:not(.btn), .card a:not(.btn) {
+  color: var(--s2o-red);
+}
+
+.s2o-card a:not(.btn):hover, .card a:not(.btn):hover {
+  color: var(--s2o-red-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--s2o-blue-hot);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   BOUTONS
+   ========================================================= */
 .btn {
   font-family: 'Exo 2', sans-serif;
   font-style: italic;
   font-weight: 700;
-  border-radius: 0;
-  border: 0;
-  padding: .55rem 1.5rem;
-  clip-path: var(--s2o-cut);
-  transition: filter .15s, transform .15s;
+  border: 2px solid var(--s2o-ink);
+  border-radius: .35rem;
+  clip-path: none;
+  padding: .5rem 1.4rem;
+  box-shadow: 3px 3px 0 var(--s2o-ink);
+  transition: transform .12s, box-shadow .12s, background-color .12s;
 }
 
 .btn:hover {
-  filter: brightness(1.12);
-  transform: translateY(-1px);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--s2o-ink);
+}
+
+.btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--s2o-ink);
+}
+
+.btn-sm {
+  padding: .3rem .95rem;
+  box-shadow: 2px 2px 0 var(--s2o-ink);
 }
 
 .btn-primary {
   --bs-btn-color: #fff;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-active-color: #fff;
   --bs-btn-bg: var(--s2o-red);
+  --bs-btn-border-color: var(--s2o-ink);
+  --bs-btn-hover-color: #fff;
   --bs-btn-hover-bg: var(--s2o-red-hot);
+  --bs-btn-hover-border-color: var(--s2o-ink);
+  --bs-btn-active-color: #fff;
   --bs-btn-active-bg: var(--s2o-red-dark);
-  background-image: linear-gradient(135deg, var(--s2o-red-hot), var(--s2o-red) 60%, var(--s2o-red-dark));
+  --bs-btn-active-border-color: var(--s2o-ink);
+  background-image: none;
 }
 
+.btn-secondary,
+.btn-info {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--s2o-blue);
+  --bs-btn-border-color: var(--s2o-ink);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--s2o-blue-hot);
+  --bs-btn-hover-border-color: var(--s2o-ink);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--s2o-blue-dark);
+  --bs-btn-active-border-color: var(--s2o-ink);
+}
+
+.btn-dark {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--s2o-ink);
+  --bs-btn-border-color: var(--s2o-ink);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--s2o-red);
+  --bs-btn-hover-border-color: var(--s2o-ink);
+}
+
+/* Bouton "Connexion" sur le bandeau noir */
 .btn-outline-light {
   --bs-btn-color: #fff;
-  --bs-btn-hover-color: var(--s2o-slate);
-  --bs-btn-hover-bg: #fff;
-  background: rgba(255, 255, 255, .14);
+  --bs-btn-border-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--s2o-red);
+  --bs-btn-hover-border-color: var(--s2o-red);
+  background: transparent;
+  box-shadow: none;
 }
 
-.form-control:focus {
-  border-color: var(--s2o-blue);
-  box-shadow: 0 0 0 .22rem rgba(25, 180, 255, .28);
+.btn-outline-light:hover {
+  box-shadow: none;
 }
 
-/* ======================================================
-   HEADER : gris foncé + éclats vifs
-   ====================================================== */
+/* =========================================================
+   FORMULAIRES
+   ========================================================= */
+label,
+.form-label {
+  color: var(--s2o-text-on-bg);
+}
+
+.s2o-card label, .card label,
+.s2o-card .form-label, .card .form-label,
+.modal-content label {
+  color: var(--s2o-text);
+}
+
+.form-control,
+.form-select {
+  background: var(--s2o-surface);
+  border: 2px solid var(--s2o-ink);
+  border-radius: .35rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--s2o-red);
+  box-shadow: 3px 3px 0 var(--s2o-red);
+}
+
+.form-check-input {
+  border: 2px solid var(--s2o-ink);
+}
+
+.form-check-input:checked {
+  background-color: var(--s2o-red);
+  border-color: var(--s2o-ink);
+}
+
+/* =========================================================
+   BANDEAU (header) — noir + petits symboles rouges
+   ========================================================= */
 .s2o-header {
   position: sticky;
   top: 0;
   z-index: 1030;
-  background:
-    /* éclats vifs (bleu / rouge / jaune) */
-    linear-gradient(115deg,
-      transparent 0 58%,
-      rgba(25, 180, 255, .30) 58% 59.5%,
-      transparent 59.5% 62%,
-      rgba(240, 56, 45, .38) 62% 65%,
-      transparent 65% 67%,
-      rgba(255, 201, 40, .34) 67% 68.5%,
-      transparent 68.5%),
-    /* fines rayures */
-    repeating-linear-gradient(115deg, transparent 0 22px, rgba(255, 255, 255, .045) 22px 24px),
-    /* base grise dégradée */
-    linear-gradient(180deg, var(--s2o-slate-2), var(--s2o-slate));
-  border-bottom: 4px solid transparent;
-  border-image: var(--s2o-bolt) 1;
-  box-shadow: 0 8px 24px rgba(30, 32, 40, .28);
+  margin: 0;
+  background-color: var(--s2o-ink);
+  background-image: var(--s2o-symbols);
+  background-size: 56px 56px;
+  border: 0;
+  border-image: none;
+  box-shadow: none;
 }
 
 .s2o-header .navbar {
   padding: .55rem 0;
 }
 
-/* ----- Logo : plaque sombre en biais + liseré multicolore ----- */
+/* Logo : posé tel quel, sans cadre ni plaque */
 .s2o-brand {
   display: inline-block;
-  padding: 3px;
-  background: var(--s2o-bolt);
-  clip-path: var(--s2o-cut-lg);
   margin-right: 1.5rem;
-  transition: filter .2s, transform .2s;
+  padding: 0;
+  background: none;
+  clip-path: none;
+  filter: none;
+  transform: none;
 }
 
 .s2o-brand:hover {
-  filter: brightness(1.15) saturate(1.2);
-  transform: translateY(-1px);
+  filter: none;
+  transform: none;
 }
 
 .s2o-logo-plate {
   display: block;
-  padding: .3rem 1.6rem;
-  background: radial-gradient(circle at 50% 0%, #2b2e36, var(--s2o-night) 70%);
-  clip-path: var(--s2o-cut-lg);
+  padding: 0;
+  background: none;
+  clip-path: none;
 }
 
 .s2o-logo {
-  height: 64px;
+  height: 72px;
   width: auto;
   display: block;
-  filter: drop-shadow(0 0 12px rgba(25, 180, 255, .45));
+  filter: none;
 }
 
-/* ----- Liens du menu ----- */
+/* Liens du menu : rouge au survol et sur la page active */
 .s2o-header .nav-link {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: .45rem;
+  gap: .5rem;
   font-family: 'Exo 2', sans-serif;
   font-style: italic;
   font-weight: 700;
   font-size: 1.02rem;
-  color: rgba(255, 255, 255, .85);
-  padding: .6rem 1.15rem;
-  clip-path: var(--s2o-cut);
-  transition: color .15s, background-color .15s;
+  color: #fff;
+  padding: .55rem 1.1rem;
+  border-radius: .35rem;
+  clip-path: none;
+  transition: background-color .12s, color .12s;
+}
+
+.s2o-header .nav-link::after {
+  content: none;
 }
 
 .s2o-header .nav-link i {
   font-size: 1.05rem;
-  color: var(--s2o-blue);
-  transition: color .15s, transform .2s;
+  color: var(--s2o-blue-hot);
+  transform: none;
 }
 
-/* barre qui se déploie au survol */
-.s2o-header .nav-link::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
-  height: 3px;
-  background: var(--s2o-bolt);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .25s ease;
-}
-
-.s2o-header .nav-link:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, .14);
-}
-
-.s2o-header .nav-link:hover i {
-  transform: translateY(-2px) scale(1.12);
-}
-
-.s2o-header .nav-link:hover::after {
-  transform: scaleX(1);
-}
-
+.s2o-header .nav-link:hover,
 .s2o-header .nav-link.active {
+  background: var(--s2o-red);
   color: #fff;
-  background: linear-gradient(135deg, var(--s2o-red-hot), var(--s2o-red) 65%, var(--s2o-red-dark));
-  box-shadow: 0 4px 14px rgba(200, 16, 46, .35);
+  box-shadow: none;
 }
 
+.s2o-header .nav-link:hover i,
 .s2o-header .nav-link.active i {
-  color: var(--s2o-gold);
+  color: #fff;
+  transform: none;
 }
 
-.s2o-header .nav-link.active::after {
-  transform: scaleX(1);
-  background: var(--s2o-gold);
-}
-
-/* ----- Recherche ----- */
+/* Recherche */
 .s2o-search {
   position: relative;
 }
@@ -245,34 +326,34 @@ h1, h2, h3, h4, h5,
   left: .85rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--s2o-blue);
+  color: var(--s2o-blue-hot);
 }
 
 .s2o-search input {
-  background: var(--s2o-slate-3);
+  background: var(--s2o-ink-2);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, .2);
+  border: 2px solid #fff;
   border-radius: 999px;
   padding-left: 2.3rem;
   min-width: 190px;
 }
 
 .s2o-search input::placeholder {
-  color: #c3c7d2;
+  color: #aeb3c0;
 }
 
-/* ----- Bouton burger ----- */
+/* Bouton burger */
 .navbar-toggler {
-  border: 1px solid rgba(255, 255, 255, .35);
+  border: 2px solid #fff;
   color: #fff;
-  background: rgba(255, 255, 255, .1);
+  background: var(--s2o-ink);
 }
 
 .navbar-toggler:focus {
-  box-shadow: 0 0 0 .2rem rgba(25, 180, 255, .4);
+  box-shadow: 0 0 0 3px var(--s2o-red);
 }
 
-/* ----- Menu utilisateur (pseudo + dropdown) ----- */
+/* Menu utilisateur */
 .s2o-user-btn {
   display: inline-flex;
   align-items: center;
@@ -282,22 +363,27 @@ h1, h2, h3, h4, h5,
   font-style: italic;
   font-weight: 700;
   color: #fff;
-  background: rgba(255, 255, 255, .14);
-  border: 1px solid rgba(255, 255, 255, .28);
+  background: var(--s2o-ink);
+  border: 2px solid #fff;
   border-radius: 999px;
-  transition: background-color .15s, border-color .15s;
+  transition: background-color .12s, border-color .12s;
 }
 
 .s2o-user-btn:hover,
 .s2o-user-btn.show {
   color: #fff;
-  background: rgba(255, 255, 255, .24);
-  border-color: var(--s2o-gold);
+  background: var(--s2o-red);
+  border-color: var(--s2o-red);
 }
 
 .s2o-user-btn::after {
   margin-left: .2rem;
-  color: var(--s2o-gold);
+  color: var(--s2o-blue-hot);
+}
+
+.s2o-user-btn:hover::after,
+.s2o-user-btn.show::after {
+  color: #fff;
 }
 
 .s2o-avatar {
@@ -308,9 +394,14 @@ h1, h2, h3, h4, h5,
   border-radius: 50%;
   font-style: normal;
   font-weight: 800;
-  color: var(--s2o-night);
-  background: linear-gradient(135deg, var(--s2o-gold), var(--s2o-red-hot));
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, .5);
+  color: #fff;
+  background: var(--s2o-red);
+  box-shadow: none;
+}
+
+.s2o-user-btn:hover .s2o-avatar,
+.s2o-user-btn.show .s2o-avatar {
+  background: var(--s2o-ink);
 }
 
 .s2o-user-name {
@@ -323,11 +414,10 @@ h1, h2, h3, h4, h5,
 .s2o-dropdown {
   min-width: 13rem;
   padding: .4rem;
-  background: var(--s2o-steel-3);
-  border: 1px solid var(--s2o-steel-2);
-  border-top: 3px solid var(--s2o-red);
-  border-radius: .6rem;
-  box-shadow: 0 14px 34px rgba(30, 32, 40, .25);
+  background: var(--s2o-surface);
+  border: 2px solid var(--s2o-ink);
+  border-radius: .5rem;
+  box-shadow: var(--s2o-pop);
 }
 
 .s2o-dropdown .dropdown-item {
@@ -335,10 +425,10 @@ h1, h2, h3, h4, h5,
   align-items: center;
   gap: .6rem;
   padding: .55rem .8rem;
-  border-radius: .4rem;
+  border-radius: .3rem;
+  border-left: 0;
   font-weight: 600;
   color: var(--s2o-text);
-  border-left: 3px solid transparent;
 }
 
 .s2o-dropdown .dropdown-item i {
@@ -346,13 +436,20 @@ h1, h2, h3, h4, h5,
 }
 
 .s2o-dropdown .dropdown-item:hover {
-  background: #fff;
-  border-left-color: var(--s2o-red);
-  color: var(--s2o-red);
+  background: var(--s2o-red);
+  color: #fff;
+}
+
+.s2o-dropdown .dropdown-item:hover i {
+  color: #fff;
 }
 
 .s2o-dropdown .dropdown-item.text-danger i {
   color: var(--s2o-red);
+}
+
+.s2o-dropdown .dropdown-item.text-danger:hover i {
+  color: #fff;
 }
 
 @media (max-width: 991.98px) {
@@ -360,132 +457,386 @@ h1, h2, h3, h4, h5,
     padding: 1rem 0;
   }
 
-  .s2o-header .nav-link {
-    clip-path: none;
-    border-radius: .5rem;
-  }
-
-  .s2o-header .nav-link::after {
-    display: none;
-  }
-
   .s2o-logo {
     height: 52px;
   }
-
-  .s2o-logo-plate {
-    padding: .25rem 1.2rem;
-  }
 }
 
-/* ===== Composants pour tes vues ===== */
+/* =========================================================
+   COMPOSANTS POUR LES VUES
+   ========================================================= */
 .s2o-card {
   background: var(--s2o-surface);
-  border: 1px solid var(--s2o-border);
-  border-left: 5px solid var(--s2o-red);
-  border-radius: .5rem;
-  box-shadow: 0 6px 20px rgba(40, 44, 56, .1);
-  transition: transform .2s, border-left-color .2s, box-shadow .2s;
+  border: 2px solid var(--s2o-ink);
+  border-radius: .6rem;
+  box-shadow: var(--s2o-pop);
+  transition: transform .12s, box-shadow .12s;
 }
 
 .s2o-card:hover {
-  transform: translateY(-3px);
-  border-left-color: var(--s2o-blue);
-  box-shadow: 0 14px 30px rgba(40, 44, 56, .18);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--s2o-red);
 }
 
 .s2o-badge {
   display: inline-block;
-  padding: .25rem .9rem;
+  padding: .2rem .75rem;
   font-family: 'Exo 2', sans-serif;
   font-style: italic;
   font-weight: 700;
   font-size: .85rem;
   color: #fff;
   background: var(--s2o-red);
-  clip-path: var(--s2o-cut);
+  border-radius: .3rem;
+  clip-path: none;
 }
 
 .s2o-badge.blue {
   background: var(--s2o-blue);
-  color: var(--s2o-night);
+  color: #fff;
 }
 
+.s2o-badge.dark,
 .s2o-badge.gold {
-  background: var(--s2o-gold);
-  color: var(--s2o-night);
+  background: var(--s2o-ink);
+  color: #fff;
 }
 
 .s2o-rating {
-  color: var(--s2o-gold);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, .25);
+  color: var(--s2o-red-hot);
+  text-shadow: none;
 }
 
-/* ======================================================
-   FOOTER : gris clair + éclats vifs
-   ====================================================== */
+/* Tableaux (DataTables, classement) */
+.table > thead > tr > th {
+  background: var(--s2o-ink);
+  color: #fff;
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  border: 0;
+}
+
+.table-hover > tbody > tr:hover > * {
+  --bs-table-hover-bg: rgba(228, 0, 43, .28);
+  --bs-table-hover-color: #fff;
+}
+
+/* Pagination */
+.page-link {
+  color: var(--s2o-ink);
+  border: 2px solid var(--s2o-ink);
+}
+
+.page-link:hover {
+  background: var(--s2o-red);
+  border-color: var(--s2o-ink);
+  color: #fff;
+}
+
+.page-item.active .page-link {
+  background: var(--s2o-red);
+  border-color: var(--s2o-ink);
+  color: #fff;
+}
+
+/* =========================================================
+   FOOTER — presque noir, liseré rouge, petits "+" bleus
+   (plus sombre que le fond anthracite du site)
+   ========================================================= */
 .s2o-footer {
   margin-top: 4rem;
-  background:
-    linear-gradient(115deg,
-      transparent 0 70%,
-      rgba(25, 180, 255, .22) 70% 71.5%,
-      transparent 71.5% 74%,
-      rgba(240, 56, 45, .25) 74% 77%,
-      transparent 77% 79%,
-      rgba(255, 201, 40, .3) 79% 80.5%,
-      transparent 80.5%),
-    repeating-linear-gradient(115deg, transparent 0 22px, rgba(56, 59, 69, .04) 22px 24px),
-    linear-gradient(180deg, var(--s2o-steel), var(--s2o-steel-2));
-  color: #454955;
-  border-top: 4px solid transparent;
-  border-image: var(--s2o-bolt) 1;
+  background-color: var(--s2o-footer-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath fill='%232f9bff' fill-opacity='.22' d='M21 15h2v6h6v2h-6v6h-2v-6h-6v-2h6z'/%3E%3C/svg%3E");
+  background-size: 44px 44px;
+  border: 0;
+  border-top: 3px solid var(--s2o-red);
+  border-image: none;
+  color: #c9cdd6;
 }
 
 .s2o-footer h6 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
   font-family: 'Exo 2', sans-serif;
   font-style: italic;
   font-weight: 800;
   font-size: 1.1rem;
-  color: var(--s2o-red);
+  color: #fff;
   margin-bottom: 1rem;
 }
 
+/* petit carré rouge devant chaque titre */
+.s2o-footer h6::before {
+  content: "";
+  width: .7rem;
+  height: .7rem;
+  background: var(--s2o-red);
+  flex: 0 0 auto;
+}
+
 .s2o-footer a {
-  color: #454955;
+  color: #c9cdd6;
   text-decoration: none;
-  transition: color .15s;
+  font-weight: 500;
+  transition: color .12s;
 }
 
 .s2o-footer a:hover {
-  color: var(--s2o-red);
+  color: var(--s2o-red-hot);
 }
 
 .s2o-footer .contact i {
-  color: var(--s2o-red);
+  color: var(--s2o-blue-hot);
 }
 
 .s2o-social a {
   display: inline-grid;
   place-items: center;
   width: 2.5rem;
-  height: 2.3rem;
+  height: 2.5rem;
   margin-right: .4rem;
-  background: var(--s2o-slate-2);
+  background: var(--s2o-ink-2);
   color: #fff;
-  clip-path: var(--s2o-cut);
-  transition: background-color .15s, color .15s;
+  border: 2px solid #fff;
+  border-radius: .35rem;
+  box-shadow: 3px 3px 0 var(--s2o-red);
+  transition: transform .12s, box-shadow .12s, background-color .12s;
 }
 
 .s2o-social a:hover {
+  color: #fff;
+  background: var(--s2o-red);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #fff;
+}
+
+.s2o-footer-bottom {
+  border: 0;
+  border-top: 2px solid #2a2d36;
+  font-size: .85rem;
+  color: #8b91a0;
+}
+
+/* =========================================================
+   PAGE D'ACCUEIL
+   ========================================================= */
+.s2o-section-title {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.6rem;
+}
+
+.s2o-section-title::before {
+  content: "";
+  width: .9rem;
+  height: .9rem;
+  background: var(--s2o-red);
+  flex: 0 0 auto;
+}
+
+/* Rectangle "affiche" */
+.s2o-poster {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-bottom: 2px solid var(--s2o-ink);
+  border-radius: .45rem .45rem 0 0;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, rgba(13, 14, 18, .05) 14px 28px),
+    var(--s2o-steel);
+  display: grid;
+  place-items: center;
+  color: var(--s2o-muted);
+  font-size: 2.5rem;
+  overflow: hidden;
+}
+
+/* Vraies affiches : remplissent le cadre sans déborder */
+.s2o-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.s2o-poster .s2o-badge {
+  position: absolute;
+  top: .6rem;
+  left: .6rem;
+  font-size: .75rem;
+  z-index: 1;               /* reste au-dessus de l'image */
+}
+
+.s2o-poster .s2o-badge.ep {
+  left: auto;
+  right: .6rem;
+}
+
+.s2o-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.s2o-card-title {
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  margin: 0 0 .35rem;
+  color: var(--s2o-ink);
+}
+
+.s2o-card-link:hover .s2o-card-title {
+  color: var(--s2o-red);
+}
+
+/* Colonne latérale */
+.s2o-side {
+  position: sticky;
+  top: 6.5rem; /* sous le bandeau collant */
+}
+
+.s2o-side-header {
+  background: var(--s2o-ink);
+  background-image: var(--s2o-symbols);
+  background-size: 56px 56px;
+  color: #fff;
+  padding: .8rem 1rem;
+  border-radius: .45rem .45rem 0 0;
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.s2o-rank {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .75rem 1rem;
+  color: var(--s2o-text);
+  text-decoration: none;
+  border-bottom: 2px solid var(--s2o-border);
+  transition: background-color .12s, color .12s;
+}
+
+.s2o-rank:last-child {
+  border-bottom: 0;
+}
+
+.s2o-rank:hover {
   background: var(--s2o-red);
   color: #fff;
 }
 
-.s2o-footer-bottom {
-  border-top: 1px solid rgba(56, 59, 69, .2);
-  font-size: .85rem;
-  color: #5d6270;
+.s2o-rank-num {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  color: #fff;
+  background: var(--s2o-ink);
+  border-radius: .3rem;
+}
+
+.s2o-rank:hover .s2o-rank-num {
+  background: #fff;
+  color: var(--s2o-red);
+}
+
+.s2o-rank-thumb {
+  flex: 0 0 auto;
+  display: block;
+  width: 2.6rem;
+  aspect-ratio: 3 / 4;
+  border: 2px solid var(--s2o-ink);
+  border-radius: .25rem;
+  background: var(--s2o-steel);
+  overflow: hidden;         /* coupe tout ce qui dépasse */
+}
+
+.s2o-rank-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;        /* remplit le cadre sans déformer */
+}
+
+.s2o-rank-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 700;
+  font-size: .92rem;
+  line-height: 1.2;
+}
+
+.s2o-rank-score {
+  flex: 0 0 auto;
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  color: var(--s2o-red);
+}
+
+.s2o-rank:hover .s2o-rank-score {
+  color: #fff;
+}
+
+/* Navigation du carrousel de goodies */
+.s2o-carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .6rem 1rem;
+  border-top: 2px solid var(--s2o-ink);
+  background: var(--s2o-steel-3);
+  border-radius: 0 0 .45rem .45rem;
+}
+
+.s2o-nav-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: #fff;
+  background: var(--s2o-ink);
+  border: 0;
+  border-radius: .3rem;
+  transition: background-color .12s;
+}
+
+.s2o-nav-btn:hover {
+  background: var(--s2o-red);
+}
+
+.s2o-dots {
+  display: flex;
+  gap: .4rem;
+}
+
+.s2o-dots button {
+  width: .6rem;
+  height: .6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--s2o-steel-2);
+}
+
+.s2o-dots button.active {
+  background: var(--s2o-red);
 }
 
 @media (prefers-reduced-motion: reduce) {
