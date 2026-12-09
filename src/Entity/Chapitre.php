@@ -17,11 +17,15 @@ class Chapitre
     #[ORM\ManyToOne(inversedBy: 'chapitres')]
     private ?Livre $idLivre = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $dateSortie = null;
+    /** Date de sortie : sert à trier les chapitres du plus récent au plus ancien. */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateSortie = null;
 
     #[ORM\Column]
     private ?int $numChapitre = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $titreChapitre = null;
 
     public function getId(): ?int
     {
@@ -40,12 +44,12 @@ class Chapitre
         return $this;
     }
 
-    public function getDateSortie(): ?\DateTime
+    public function getDateSortie(): ?\DateTimeImmutable
     {
         return $this->dateSortie;
     }
 
-    public function setDateSortie(\DateTime $dateSortie): static
+    public function setDateSortie(?\DateTimeImmutable $dateSortie): static
     {
         $this->dateSortie = $dateSortie;
 
@@ -60,6 +64,18 @@ class Chapitre
     public function setNumChapitre(int $numChapitre): static
     {
         $this->numChapitre = $numChapitre;
+
+        return $this;
+    }
+
+    public function getTitreChapitre(): ?string
+    {
+        return $this->titreChapitre;
+    }
+
+    public function setTitreChapitre(?string $titreChapitre): static
+    {
+        $this->titreChapitre = $titreChapitre;
 
         return $this;
     }

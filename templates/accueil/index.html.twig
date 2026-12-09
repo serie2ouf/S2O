@@ -188,15 +188,15 @@
 
             {# ===================== CENTRE : sorties récentes ===================== #}
             <section class="col-lg-9">
-                <h2 class="s2o-section-title s2o-display">Les 20 derniers épisodes</h2>
+                <h2 class="s2o-section-title s2o-display">Les 20 dernières sorties</h2>
 
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-md-4">
-                    {% for episode in lesEpisodes %}
+                    {% for sortie in sorties %}
                         <div class="col">
-                            {% include '_partials/episode_card.html.twig' with {episode: episode, stat: stats[episode.id] ?? null} only %}
+                            {% include '_partials/sortie_card.html.twig' with {sortie: sortie, stats: stats, images: images} only %}
                         </div>
                     {% else %}
-                        <p class="text-muted">Aucun épisode pour le moment.</p>
+                        <p class="text-muted">Aucune sortie pour le moment.</p>
                     {% endfor %}
                 </div>
 
@@ -219,15 +219,15 @@
                                     {% set page = loop.index0 %}
                                     <div class="carousel-item {{ loop.first ? 'active' }}">
                                         {% for a in groupe %}
-                                            <a href="#" class="s2o-rank">
+                                            <a href="{{ path('app_goodie_show', {id: a.id}) }}" class="s2o-rank">
                                                 <span class="s2o-rank-num">{{ page * 5 + loop.index }}</span>
                                                 <span class="s2o-rank-thumb">
                                                     {% if a.imageProduit %}
-                                                        <img src="{{ asset('images/goodie/' ~ a.imageProduit) }}" alt="{{ a.imageProduit }}" loading="lazy">
+                                                        <img src="{{ asset('images/goodie/' ~ a.imageProduit) }}" alt="{{ a.nomProduit }}" loading="lazy">
                                                     {% endif %}
                                                 </span>
                                                 <span class="s2o-rank-title">{{ a.nomProduit }}</span>
-                                                <span class="s2o-rank-score">{{ a.prixProduit }} €</span>
+                                                <span class="s2o-rank-score">{{ a.prixProduit|number_format(2, ',', ' ') }} €</span>
                                             </a>
                                         {% endfor %}
                                     </div>
@@ -258,6 +258,9 @@
                                     </button>
                                 </div>
                             {% endif %}
+                        </div>
+                        <div class="p-2 border-top border-2 border-dark text-center">
+                            <a href="{{ path('app_goodie_index') }}" class="btn btn-sm btn-primary w-100"><i class="bi bi-bag"></i> Voir toute la boutique</a>
                         </div>
                     </div>
                 </div>

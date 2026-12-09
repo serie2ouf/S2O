@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande n°{{ commande.id }} – Serie2Ouf{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <h1 class="s2o-section-title s2o-display mb-1">Commande n°{{ commande.id }}</h1>
+        <p class="text-muted mb-4">Passée le {{ commande.dateCommande|date('d/m/Y à H:i') }}</p>
+
+        <div class="s2o-card" style="transform:none;">
+            <div class="table-responsive">
+                <table class="table s2o-table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Produit</th>
+                            <th class="text-end">Prix unitaire</th>
+                            <th class="text-center">Quantité</th>
+                            <th class="pe-3 text-end">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ligne in commande.lignes %}
+                            <tr>
+                                <td class="ps-3">
+                                    <a href="{{ path('app_goodie_show', {id: ligne.idProduit.id}) }}" class="fw-bold">{{ ligne.idProduit.nomProduit }}</a>
+                                    {% if ligne.taille %}<span class="s2o-meta"> · Taille {{ ligne.taille }}</span>{% endif %}
+                                </td>
+                                <td class="text-end">{{ ligne.prixUnitaire|number_format(2, ',', ' ') }} €</td>
+                                <td class="text-center">{{ ligne.qte }}</td>
+                                <td class="pe-3 text-end fw-semibold">{{ ligne.sousTotal|number_format(2, ',', ' ') }} €</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th class="ps-3" colspan="3">Total</th>
+                            <th class="pe-3 text-end s2o-prix">{{ commande.total|number_format(2, ',', ' ') }} €</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <a href="{{ path('app_commande_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-receipt"></i> Mes commandes</a>
+            <a href="{{ path('app_goodie_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-bag"></i> Boutique</a>
+        </div>
+    </div>
+{% endblock %}

@@ -7,7 +7,7 @@
     <div class="container py-4">
         <section class="s2o-hero mb-4">
             <div class="s2o-hero-cover">
-                {% if image %}<img src="{{ asset('images/anime/' ~ image) }}" alt="{{ livre.titre }}">{% else %}<i class="bi bi-book"></i>{% endif %}
+                {% if image %}<img src="{{ asset(image) }}" alt="{{ livre.titre }}">{% else %}<i class="bi bi-book"></i>{% endif %}
             </div>
             <div class="flex-grow-1">
                 <span class="s2o-badge mb-2">Manga</span>
@@ -26,7 +26,12 @@
         <div class="s2o-card p-3" style="transform:none;">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h5 mb-0">
-                    Chapitres {{ chapitres|first ? chapitres|first.numChapitre : 0 }} à {{ chapitres|last ? chapitres|last.numChapitre : 0 }}
+                    {% if chapitres is not empty %}
+                        Chapitres {{ (chapitres|first).numChapitre }} à {{ (chapitres|last).numChapitre }}
+                        <span class="s2o-meta fw-normal">(du plus récent au plus ancien)</span>
+                    {% else %}
+                        Chapitres
+                    {% endif %}
                 </h2>
                 <span class="s2o-meta">Clique sur un chapitre pour le noter. Un contour bleu indique ceux que tu as déjà notés.</span>
             </div>
@@ -40,7 +45,7 @@
                     <a href="{{ path('app_chapitre_show', {id: chapitre.id}) }}"
                        class="s2o-score {{ niveau }} text-decoration-none justify-content-center"
                        style="min-width: 4.2rem; {{ dejaNote ? 'outline: 3px solid var(--s2o-blue); outline-offset: 1px;' }}"
-                       title="Chapitre {{ chapitre.numChapitre }}{{ stat ? ' – ' ~ stat.moyenne|number_format(1, ',') ~ '/10 (' ~ stat.votes ~ ' vote' ~ (stat.votes > 1 ? 's') ~ ')' : ' – pas encore noté' }}">
+                       title="Chapitre {{ chapitre.numChapitre }}{{ chapitre.dateSortie ? ' – sorti le ' ~ chapitre.dateSortie|date('d/m/Y') }}{{ stat ? ' – ' ~ stat.moyenne|number_format(1, ',') ~ '/10 (' ~ stat.votes ~ ' vote' ~ (stat.votes > 1 ? 's') ~ ')' : ' – pas encore noté' }}">
                         {{ chapitre.numChapitre }}
                     </a>
                 {% else %}

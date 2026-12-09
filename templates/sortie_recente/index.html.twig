@@ -6,7 +6,12 @@
     <div class="container py-4">
         <h1 class="s2o-section-title s2o-display mb-1">Dernières sorties</h1>
         <p class="text-muted mb-3">
-            {{ total }} épisode{{ total > 1 ? 's' }}, du plus récent au plus ancien. Clique sur un épisode pour le noter.
+            {% if genreActif %}
+                {{ total }} épisode{{ total > 1 ? 's' }} de ce genre, du plus récent au plus ancien.
+            {% else %}
+                {{ total }} sortie{{ total > 1 ? 's' }} (épisodes et chapitres), de la plus récente à la plus ancienne.
+            {% endif %}
+            Clique sur une sortie pour la noter.
         </p>
 
         {# Filtre par genre #}
@@ -18,21 +23,21 @@
         </nav>
 
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
-            {% for episode in lesEpisodes %}
+            {% for sortie in sorties %}
                 <div class="col">
-                    {% include '_partials/episode_card.html.twig' with {episode: episode, stat: stats[episode.id] ?? null} only %}
+                    {% include '_partials/sortie_card.html.twig' with {sortie: sortie, stats: stats, images: images} only %}
                 </div>
             {% else %}
                 <div class="col-12">
                     <div class="s2o-card s2o-empty" style="transform:none;">
                         <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
-                        Aucun épisode{{ genreActif ? ' dans ce genre' }} pour le moment.
+                        Aucune sortie{{ genreActif ? ' dans ce genre' }} pour le moment.
                     </div>
                 </div>
             {% endfor %}
         </div>
 
-        {# Pagination : 24 épisodes par page #}
+        {# Pagination : 24 sorties par page #}
         {% if nbPages > 1 %}
             {% set filtre = genreActif ? {genre: genreActif} : {} %}
             <nav class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-4" aria-label="Pages">

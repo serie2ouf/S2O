@@ -6,7 +6,7 @@
 {% block body %}
     <div class="container py-4">
         <h1 class="s2o-section-title s2o-display mb-1">Manga</h1>
-        <p class="text-muted mb-4">{{ mangas|length }} manga{{ mangas|length > 1 ? 's' }}. Choisis un manga, puis un chapitre pour le noter.</p>
+        <p class="text-muted mb-4">{{ mangas|length }} manga{{ mangas|length > 1 ? 's' }}. Le manga dont le dernier chapitre est le plus récent apparaît en premier. Choisis un manga, puis un chapitre pour le noter.</p>
 
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 g-md-4">
             {% for ligne in mangas %}
@@ -18,7 +18,7 @@
                         <article class="s2o-card h-100">
                             <div class="s2o-poster" style="aspect-ratio: 3 / 4;">
                                 {% if image %}
-                                    <img src="{{ asset('images/anime/' ~ image) }}" alt="{{ livre.titre }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
+                                    <img src="{{ asset(image) }}" alt="{{ livre.titre }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
                                 {% else %}
                                     <i class="bi bi-book"></i>
                                 {% endif %}
@@ -27,6 +27,7 @@
                             <div class="p-3">
                                 <h2 class="s2o-card-title">{{ livre.titre }}</h2>
                                 <div class="s2o-meta">{{ ligne.nbChapitres }} chapitre{{ ligne.nbChapitres > 1 ? 's' }} · {{ note.votes(stat) }}</div>
+                                <div class="s2o-meta"><i class="bi bi-calendar3"></i> {{ ligne.derniereSortie ? 'Dernier chap. le ' ~ ligne.derniereSortie|date('d/m/Y') : 'Pas de date' }}</div>
                             </div>
                         </article>
                     </a>

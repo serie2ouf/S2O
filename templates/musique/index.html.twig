@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
 
 {% block title %}Musiques – Serie2Ouf{% endblock %}
 
@@ -7,7 +8,7 @@
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
             <div>
                 <h1 class="s2o-section-title s2o-display mb-1">Musiques</h1>
-                <p class="text-muted mb-0">Openings, endings et bandes originales, rangés par série.</p>
+                <p class="text-muted mb-0">Openings, endings et bandes originales, rangés par série. Note-les sur 10 !</p>
             </div>
 
             {# Filtre par série : se soumet tout seul quand on change de série #}
@@ -37,20 +38,43 @@
                                 <th class="ps-3">Titre</th>
                                 <th>Compositeur</th>
                                 <th class="text-end">Durée</th>
-                                <th class="pe-3 text-end">Année</th>
+                                <th class="text-end d-none d-md-table-cell">Année</th>
+                                <th>Note</th>
+                                <th class="d-none d-md-table-cell">Votes</th>
+                                <th class="pe-3 text-end">Ma note</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for musique in groupe.musiques %}
-                                <tr>
+                                {% set stat = stats[musique.id] ?? null %}
+                                <tr id="musique-{{ musique.id }}">
                                     <td class="ps-3 fw-semibold">{{ musique.nomMusique }}</td>
                                     <td>{{ musique.compositeurMusique }}</td>
-                                    {# La durée est stockée dans un DateTime : on n'affiche que mm:ss (ou – si elle est vide). #}
-                                    {% set duree = musique.duree ? musique.duree|date('H:i:s') : '00:00:00' %}
-                                    <td class="text-end s2o-meta">
-                                        {{ duree == '00:00:00' ? '–' : (duree starts with '00:' ? musique.duree|date('i:s') : duree) }}
+                                    <td class="text-end s2o-meta">{{ musique.dureeFormatee ?? '–' }}</td>
+                                    <td class="text-end s2o-meta d-none d-md-table-cell">{{ musique.anneeSortie ? musique.anneeSortie|date('Y') : '–' }}</td>
+                                    <td>{{ note.badge(stat) }}</td>
+                                    <td class="d-none d-md-table-cell s2o-meta">{{ stat ? stat.votes : 0 }}</td>
+                                    <td class="pe-3 text-end">
+                                        {% if is_granted('ROLE_USER') %}
+                                            {% set maNote = mesNotes[musique.id] ?? null %}
+                                            <form method="post" action="{{ path('app_musique_noter', {id: musique.id}) }}" class="s2o-note-form d-inline-flex gap-1 justify-content-end">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('noter-musique-' ~ musique.id) }}">
+                                                {% if serieActive %}<input type="hidden" name="serie" value="{{ serieActive }}">{% endif %}
+                                                <label class="visually-hidden" for="note-musique-{{ musique.id }}">Ma note pour {{ musique.nomMusique }}</label>
+                                                <select name="note" id="note-musique-{{ musique.id }}" class="form-select form-select-sm" required>
+                                                    <option value="" {{ maNote is null ? 'selected' }} disabled>–</option>
+                                                    {% for n in noteMax..noteMin %}
+                                                        <option value="{{ n }}" {{ maNote is same as(n) ? 'selected' }}>{{ n }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                                <button type="submit" class="btn btn-sm btn-primary" title="{{ maNote is null ? 'Noter' : 'Modifier ma note' }}">
+                                                    <i class="bi {{ maNote is null ? 'bi-star' : 'bi-arrow-repeat' }}"></i>
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <a href="{{ path('app_login') }}" class="small">Connecte-toi pour noter</a>
+                                        {% endif %}
                                     </td>
-                                    <td class="pe-3 text-end s2o-meta">{{ musique.anneeSortie ? musique.anneeSortie|date('Y') : '–' }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>

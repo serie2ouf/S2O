@@ -18,11 +18,24 @@ use App\Repository\SerieRepository;
  */
 final class NoteService
 {
+    public const NOTE_MIN = 0;
+    public const NOTE_MAX = 10;
+
     public function __construct(
         private readonly NoterEpisodesRepository $noterEpisodesRepository,
         private readonly SerieRepository $serieRepository,
         private readonly NoterChapitresRepository $noterChapitresRepository,
     ) {
+    }
+
+    /** Valide une note reçue d'un formulaire : un entier entre NOTE_MIN et NOTE_MAX, sinon null. */
+    public static function validerNote(mixed $valeur): ?int
+    {
+        $note = filter_var($valeur, \FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => self::NOTE_MIN, 'max_range' => self::NOTE_MAX],
+        ]);
+
+        return false === $note ? null : $note;
     }
 
     /**

@@ -1,0 +1,83 @@
+/* ==========================================================
+   Boutique (goodies, panier, commandes) + affiches portrait
+   ========================================================== */
+
+/* Affiches */
+.s2o-poster.portrait { aspect-ratio: 3 / 4; }
+.s2o-poster.square   { aspect-ratio: 1 / 1; background: #fff; }
+.s2o-poster.square img { object-fit: contain; padding: .5rem; }
+.s2o-poster .s2o-type-badge { font-size: .85rem; }
+
+/* Bouton panier du menu */
+.s2o-panier-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid #fff;
+  border-radius: .5rem;
+  color: #fff;
+  font-size: 1.15rem;
+  text-decoration: none;
+  transition: background-color .12s, color .12s;
+}
+.s2o-panier-btn:hover,
+.s2o-panier-btn.active { background: var(--s2o-red); border-color: var(--s2o-red); color: #fff; }
+.s2o-panier-badge {
+  position: absolute;
+  top: -.5rem;
+  right: -.55rem;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 .3rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--s2o-ink);
+  border-radius: 999px;
+  background: var(--s2o-red);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Prix */
+.s2o-prix {
+  font-family: "Exo 2", sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  color: var(--s2o-red);
+}
+
+/* Fiche produit */
+.s2o-ariane, .s2o-ariane a { color: var(--s2o-muted-on-bg); }
+.s2o-ariane a:hover { color: #fff; }
+.s2o-produit-image {
+  height: 100%;
+  min-height: 18rem;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-right: 2px solid var(--s2o-ink);
+  border-radius: .5rem 0 0 .5rem;
+  color: var(--s2o-muted);
+  font-size: 4rem;
+  overflow: hidden;
+}
+.s2o-produit-image img { width: 100%; height: 100%; max-height: 32rem; object-fit: contain; padding: 1rem; }
+@media (max-width: 767.98px) {
+  .s2o-produit-image { border-right: 0; border-bottom: 2px solid var(--s2o-ink); border-radius: .5rem .5rem 0 0; }
+}
+.s2o-description { color: var(--s2o-text); white-space: normal; }
+.s2o-caracteristiques dt { font-weight: 700; }
+.s2o-caracteristiques dd { margin-bottom: .25rem; }
+
+.s2o-stock { font-weight: 700; }
+.s2o-stock.ok      { color: #198754; }
+.s2o-stock.bas     { color: #b86e00; }
+.s2o-stock.rupture { color: var(--s2o-red-dark); }
+
+.s2o-taille { min-width: 3rem; font-weight: 700; }
+.btn-check:checked + .s2o-taille { background: var(--s2o-ink); color: #fff; }
+.s2o-qte { width: 5rem; }
