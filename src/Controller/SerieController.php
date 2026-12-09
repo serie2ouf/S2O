@@ -17,8 +17,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class SerieController extends AbstractController
 {
-    public const NOTE_MIN = 0;
-    public const NOTE_MAX = 10;
+    public const NOTE_MIN = NoteService::NOTE_MIN;
+    public const NOTE_MAX = NoteService::NOTE_MAX;
 
     /** Toutes les notes d'une série, épisode par épisode, rangées par saison. */
     #[Route('/serie/{id}', name: 'app_serie_show', requirements: ['id' => '\d+'])]
@@ -79,10 +79,8 @@ final class SerieController extends AbstractController
             return $retour;
         }
 
-        $note = filter_var($request->request->get('note'), \FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => self::NOTE_MIN, 'max_range' => self::NOTE_MAX],
-        ]);
-        if (false === $note) {
+        $note = NoteService::validerNote($request->request->get('note'));
+        if (null === $note) {
             $this->addFlash('danger', \sprintf('La note doit être un nombre entier entre %d et %d.', self::NOTE_MIN, self::NOTE_MAX));
 
             return $retour;

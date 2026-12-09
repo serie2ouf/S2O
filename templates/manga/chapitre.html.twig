@@ -4,17 +4,16 @@
 {% block title %}{{ livre ? livre.titre ~ ' – ' }}chapitre {{ chapitre.numChapitre }}{% endblock %}
 
 {% block body %}
-    {% set pageDuChapitre = ((chapitre.numChapitre - 1) // 100) + 1 %}
     <div class="container py-4" style="max-width: 900px;">
         <section class="s2o-hero mb-4">
             <div class="s2o-hero-cover">
-                {% if image %}<img src="{{ asset('images/anime/' ~ image) }}" alt="">{% else %}<i class="bi bi-book"></i>{% endif %}
+                {% if image %}<img src="{{ asset(image) }}" alt="">{% else %}<i class="bi bi-book"></i>{% endif %}
             </div>
             <div class="flex-grow-1">
                 {% if livre %}
                     <a href="{{ path('app_manga_show', {id: livre.id, page: pageDuChapitre}) }}" class="s2o-badge dark text-decoration-none mb-2">{{ livre.titre }}</a>
                 {% endif %}
-                <h1 class="s2o-display h2 mb-2">Chapitre {{ chapitre.numChapitre }}</h1>
+                <h1 class="s2o-display h2 mb-2">Chapitre {{ chapitre.numChapitre }}{{ chapitre.titreChapitre ? ' – ' ~ chapitre.titreChapitre }}</h1>
                 <p class="mb-0" style="color: var(--s2o-muted-on-bg);">
                     <i class="bi bi-calendar3"></i>
                     {{ chapitre.dateSortie ? 'Sorti le ' ~ chapitre.dateSortie|date('d/m/Y') : 'Date inconnue' }} · {{ note.votes(stat) }}

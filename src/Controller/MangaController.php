@@ -9,7 +9,7 @@ use App\Entity\Profil;
 use App\Repository\ChapitreRepository;
 use App\Repository\LivreRepository;
 use App\Repository\NoterChapitresRepository;
-use App\Repository\SerieRepository;
+use App\Service\MangaImageService;
 use App\Service\NoteService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,23 +25,24 @@ final class MangaController extends AbstractController
     public const CHAPITRES_PAR_PAGE = 100;
 
     #[Route('/manga', name: 'app_manga_index')]
-    public function index(LivreRepository $livreRepository, SerieRepository $serieRepository, NoteService $noteService): Response
+    public function index(LivreRepository $livreRepository, MangaImageService $mangaImages, NoteService $noteService): Response
     {
+        // Le manga dont le dernier chapitre est le plus récent apparaît en premier.
         $mangas = $livreRepository->findAvecNbChapitres();
 
         return $this->render('manga/index.html.twig', [
             'mangas' => $mangas,
             'stats' => $noteService->statsTousLivres(),
-            'images' => $this->imagesDesMangas(array_column($mangas, 'livre'), $serieRepository),
+            'images' => $mangaImages->pour(array_column($mangas, 'livre')),
         ]);
     }
 
-    /** Tous les chapitres d'un manga (100 par page), avec leur note moyenne. */
+    /** Tous les chapitres d'un manga (100 par page, du plus récent au plus ancien), avec leur note moyenne. */
     #[Route('/manga/{id}', name: 'app_manga_show', requirements: ['id' => '\d+'])]
     public function show(
         Livre $livre,
         ChapitreRepository $chapitreRepository,
-        SerieRepository $serieRepository,
+        MangaImageService $mangaImages,
         NoteService $noteService,
         NoterChapitresRepository $noterChapitresRepository,
         #[MapQueryParameter(flags: \FILTER_NULL_ON_FAILURE)] ?int $page = null,
@@ -58,7 +59,7 @@ final class MangaController extends AbstractController
             'stats' => $noteService->statsChapitres($chapitres),
             'statLivre' => $noteService->statsLivre($livre->getId()),
             'mesNotes' => $user instanceof Profil ? $noterChapitresRepository->notesDuProfilPourLivre($user, $livre->getId()) : [],
-            'image' => $this->imagesDesMangas([$livre], $serieRepository)[$livre->getId()] ?? null,
+            'image' => $mangaImages->image($livre),
             'total' => $total,
             'page' => $page,
             'nbPages' => $nbPages,
@@ -67,20 +68,25 @@ final class MangaController extends AbstractController
 
     /** Page d'un chapitre : sa note moyenne et le formulaire pour le noter. */
     #[Route('/chapitre/{id}', name: 'app_chapitre_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function chapitre(Chapitre $chapitre, NoteService $noteService, NoterChapitresRepository $noterChapitresRepository, SerieRepository $serieRepository): Response
+    public function chapitre(Chapitre $chapitre, NoteService $noteService, NoterChapitresRepository $noterChapitresRepository, ChapitreRepository $chapitreRepository, MangaImageService $mangaImages): Response
     {
         $user = $this->getUser();
         $maNotation = $user instanceof Profil
             ? $noterChapitresRepository->findOneBy(['idChapitre' => $chapitre, 'idProfil' => $user])
             : null;
         $livre = $chapitre->getIdLivre();
+        // Page de la liste où se trouve ce chapitre (liste du plus récent au plus ancien, chapitres numérotés 1..N).
+        $pageDuChapitre = $livre
+            ? max(1, intdiv(max(0, $chapitreRepository->countDuLivre($livre->getId()) - $chapitre->getNumChapitre()), self::CHAPITRES_PAR_PAGE) + 1)
+            : 1;
 
         return $this->render('manga/chapitre.html.twig', [
             'chapitre' => $chapitre,
             'livre' => $livre,
             'stat' => $noteService->statsChapitres([$chapitre])[$chapitre->getId()] ?? null,
             'maNote' => $maNotation?->getNote(),
-            'image' => $livre ? ($this->imagesDesMangas([$livre], $serieRepository)[$livre->getId()] ?? null) : null,
+            'image' => $livre ? $mangaImages->image($livre) : null,
+            'pageDuChapitre' => $pageDuChapitre,
             'noteMin' => SerieController::NOTE_MIN,
             'noteMax' => SerieController::NOTE_MAX,
         ]);
@@ -120,42 +126,5 @@ final class MangaController extends AbstractController
         $this->addFlash('success', \sprintf('Ta note de %d/10 pour le chapitre %d a été enregistrée.', $note, $chapitre->getNumChapitre()));
 
         return $retour;
-    }
-
-    /**
-     * Les mangas n'ont pas d'image : on reprend l'affiche de la série du même nom
-     * (« Dragon Ball » → « Dragon Ball Z », « Fullmetal Alchemist » → « … Brotherhood »).
-     *
-     * @param Livre[] $livres
-     *
-     * @return array<int, string> [livreId => nom du fichier image]
-     */
-    private function imagesDesMangas(array $livres, SerieRepository $serieRepository): array
-    {
-        $parNom = [];
-        foreach ($serieRepository->findAll() as $serie) {
-            if ($serie->getImageSerie()) {
-                $parNom[mb_strtolower($serie->getNomSerie())] = $serie->getImageSerie();
-            }
-        }
-
-        $images = [];
-        foreach ($livres as $livre) {
-            $titre = mb_strtolower($livre->getTitre());
-            $image = $parNom[$titre] ?? null;
-            if (null === $image) {
-                foreach ($parNom as $nom => $fichier) {
-                    if (str_starts_with($nom, $titre)) {
-                        $image = $fichier;
-                        break;
-                    }
-                }
-            }
-            if ($image) {
-                $images[$livre->getId()] = $image;
-            }
-        }
-
-        return $images;
     }
 }

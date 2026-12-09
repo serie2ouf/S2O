@@ -6,7 +6,7 @@
 {% block body %}
     <div class="container py-4">
         <h1 class="s2o-section-title s2o-display mb-1">Anime</h1>
-        <p class="text-muted mb-3">{{ series|length }} série{{ series|length > 1 ? 's' }}. Choisis une série, puis un épisode pour le noter.</p>
+        <p class="text-muted mb-3">{{ series|length }} série{{ series|length > 1 ? 's' }}. La série qui a eu l'épisode le plus récent apparaît en premier. Choisis une série, puis un épisode pour le noter.</p>
 
         <nav class="s2o-filters mb-4" aria-label="Filtrer par genre">
             <a href="{{ path('app_anime_index') }}" class="{{ genreActif is null ? 'active' }}">Tous les genres</a>
@@ -34,6 +34,8 @@
                                 <div class="s2o-meta">
                                     {{ serie.saisons|length }} saison{{ serie.saisons|length > 1 ? 's' }} · {{ note.votes(stat) }}
                                 </div>
+                                {% set derniere = dernieresSorties[serie.id] ?? null %}
+                                <div class="s2o-meta"><i class="bi bi-calendar3"></i> {{ derniere ? 'Dernier ép. le ' ~ derniere|date('d/m/Y') : 'Pas de date' }}</div>
                             </div>
                         </article>
                     </a>

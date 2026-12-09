@@ -25,8 +25,19 @@ final class AnimeController extends AbstractController
             $qb->andWhere(':genre MEMBER OF s.genres')->setParameter('genre', $genre);
         }
 
+        // La série qui a eu l'épisode le plus récent en premier ; sans épisode daté : à la fin (ordre alphabétique gardé).
+        $series = $qb->getQuery()->getResult();
+        $dernieresSorties = $serieRepository->derniereSortieParSerie();
+        usort($series, static function ($a, $b) use ($dernieresSorties): int {
+            $da = $dernieresSorties[$a->getId()] ?? null;
+            $db = $dernieresSorties[$b->getId()] ?? null;
+
+            return [null === $da, $db] <=> [null === $db, $da];
+        });
+
         return $this->render('anime/index.html.twig', [
-            'series' => $qb->getQuery()->getResult(),
+            'series' => $series,
+            'dernieresSorties' => $dernieresSorties,
             'stats' => $noteService->statsToutesSeries(),
             'genres' => $genreRepository->findBy([], ['libGenre' => 'ASC']),
             'genreActif' => $genre,

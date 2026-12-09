@@ -1,0 +1,31 @@
+{#
+    Carte d'un chapitre sorti récemment.
+    Variables : chapitre (Chapitre), image (chemin relatif à public/ ou null, voir MangaImageService)
+    Le lien ouvre la page du chapitre, où l'on peut le noter.
+#}
+{% set livre = chapitre.idLivre %}
+
+<a href="{{ path('app_chapitre_show', {id: chapitre.id}) }}" class="s2o-card-link">
+    <article class="s2o-card h-100">
+        <div class="s2o-poster">
+            <span class="s2o-badge dark">{{ livre.titre }}</span>
+            <span class="s2o-badge ep">Chap. {{ chapitre.numChapitre }}</span>
+            {% if image %}
+                <img src="{{ asset(image) }}" alt="{{ livre.titre }}" loading="lazy">
+            {% else %}
+                <i class="bi bi-book"></i>
+            {% endif %}
+            <span class="s2o-score vide s2o-type-badge" title="Chapitre de manga"><i class="bi bi-book"></i></span>
+        </div>
+        <div class="p-3">
+            <h3 class="s2o-card-title">{{ chapitre.titreChapitre ?: 'Chapitre ' ~ chapitre.numChapitre }}</h3>
+            <div class="s2o-meta d-flex justify-content-between gap-2">
+                <span>
+                    <i class="bi bi-calendar3"></i>
+                    {{ chapitre.dateSortie ? chapitre.dateSortie|date('d/m/Y') : 'Date inconnue' }}
+                </span>
+                <span>Manga</span>
+            </div>
+        </div>
+    </article>
+</a>

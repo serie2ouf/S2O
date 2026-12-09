@@ -16,7 +16,7 @@ class Commande
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTimeInterface $dateCommande = null;
 
     #[ORM\ManyToOne(targetEntity: Profil::class, inversedBy: 'commandes')]
@@ -25,6 +25,9 @@ class Commande
     /**
      * @var Collection<int, LigneCommande>
      */
+    #[ORM\Column(length: 30, options: ['default' => 'validee'])]
+    private string $statut = 'validee';
+
     #[ORM\OneToMany(targetEntity: LigneCommande::class, mappedBy: 'idCommande', cascade: ['persist'], orphanRemoval: true)]
     private Collection $lignes;
 
@@ -65,6 +68,18 @@ class Commande
     /**
      * @return Collection<int, LigneCommande>
      */
+    public function getStatut(): string
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(string $statut): static
+    {
+        $this->statut = $statut;
+
+        return $this;
+    }
+
     public function getLignes(): Collection
     {
         return $this->lignes;
@@ -90,11 +105,12 @@ class Commande
     /**
      * Total de la commande (prix x quantité de chaque ligne)
      */
+    /** Total calculé avec les prix figés au moment de la commande. */
     public function getTotal(): float
     {
-        $total = 0;
+        $total = 0.0;
         foreach ($this->lignes as $ligne) {
-            $total += $ligne->getQte() * $ligne->getIdProduit()->getPrixProduit();
+            $total += $ligne->getSousTotal();
         }
 
         return $total;

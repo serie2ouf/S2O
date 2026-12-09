@@ -231,6 +231,14 @@ class Profil implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @return Collection<int, Message>
      */
+    /**
+     * @return Collection<int, Commande>
+     */
+    public function getCommandes(): Collection
+    {
+        return $this->commandes;
+    }
+
     public function getMessagesEnvoyes(): Collection
     {
         return $this->messagesEnvoyes;

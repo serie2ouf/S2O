@@ -58,4 +58,32 @@ class EpisodeRepository extends ServiceEntityRepository
 
         return $qb;
     }
+
+    /**
+     * Épisodes (avec saison et série) à partir d'une liste d'identifiants.
+     *
+     * @param int[] $ids
+     *
+     * @return array<int, Episode> [id => Episode]
+     */
+    public function findAvecSerie(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        $episodes = [];
+        foreach ($this->createQueryBuilder('e')
+            ->addSelect('sa', 's')
+            ->innerJoin('e.idSaison', 'sa')
+            ->innerJoin('sa.idSerie', 's')
+            ->andWhere('e.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult() as $episode) {
+            $episodes[$episode->getId()] = $episode;
+        }
+
+        return $episodes;
+    }
 }
