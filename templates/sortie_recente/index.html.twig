@@ -1,7 +1,30 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Sortie Recente{% endblock %}
+{% block title %}Sorties récentes – Serie2Ouf{% endblock %}
 
 {% block body %}
-tu es dans les sortie recentes
+    <div class="container py-4">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+            <div>
+                <h1 class="s2o-section-title s2o-display mb-1">Sorties récentes</h1>
+                <p class="text-muted mb-0">Les {{ lesEpisodes|length }} derniers épisodes sortis et leur note moyenne sur 10. Clique sur un épisode pour voir toutes les notes de la série, saison par saison.</p>
+            </div>
+            <a href="{{ path('app_classement_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-trophy"></i> Voir le classement</a>
+        </div>
+
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+            {% for episode in lesEpisodes %}
+                <div class="col">
+                    {% include '_partials/episode_card.html.twig' with {episode: episode, stat: stats[episode.id] ?? null} only %}
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="s2o-card s2o-empty">
+                        <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                        Aucun épisode pour le moment.
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
 {% endblock %}

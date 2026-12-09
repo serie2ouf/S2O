@@ -16,28 +16,24 @@ class EpisodeRepository extends ServiceEntityRepository
         parent::__construct($registry, Episode::class);
     }
 
-//    /**
-//     * @return Episode[] Returns an array of Episode objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('e')
-//            ->andWhere('e.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('e.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Episode
-//    {
-//        return $this->createQueryBuilder('e')
-//            ->andWhere('e.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Les derniers épisodes sortis, du plus récent au plus ancien.
+     * Les épisodes sans date de sortie passent en dernier.
+     *
+     * @return Episode[]
+     */
+    public function findDernieresSorties(int $limite = 20): array
+    {
+        return $this->createQueryBuilder('e')
+            ->addSelect('sa', 's')
+            ->addSelect('CASE WHEN e.dateSortie IS NULL THEN 1 ELSE 0 END AS HIDDEN sansDate')
+            ->innerJoin('e.idSaison', 'sa')
+            ->innerJoin('sa.idSerie', 's')
+            ->orderBy('sansDate', 'ASC')
+            ->addOrderBy('e.dateSortie', 'DESC')
+            ->addOrderBy('e.id', 'DESC')
+            ->setMaxResults($limite)
+            ->getQuery()
+            ->getResult();
+    }
 }

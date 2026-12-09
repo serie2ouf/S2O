@@ -1,0 +1,30 @@
+{#
+    Pastille de note sur 10.
+    Utilisation :
+        {% import '_partials/note.html.twig' as note %}
+        {{ note.badge(stats[episode.id] ?? null) }}
+        {{ note.badge(stats.serie, 'lg') }}
+    `stat` = {moyenne: float, votes: int} ou null si aucun vote.
+#}
+{% macro badge(stat, taille = '') %}
+    {% if stat %}
+        {% set m = stat.moyenne %}
+        {% set niveau = m >= 7.5 ? 'haute' : (m >= 5 ? 'moyenne' : 'basse') %}
+        <span class="s2o-score {{ niveau }} {{ taille }}" title="{{ stat.votes }} vote{{ stat.votes > 1 ? 's' }}">
+            {{ m|number_format(1, ',') }}<small>/10</small>
+        </span>
+    {% else %}
+        <span class="s2o-score vide {{ taille }}" title="Pas encore noté">–<small>/10</small></span>
+    {% endif %}
+{% endmacro %}
+
+{% macro votes(stat) %}
+    {% set n = stat ? stat.votes : 0 %}
+    {{ n }} vote{{ n > 1 ? 's' }}
+{% endmacro %}
+
+{% macro bar(stat) %}
+    <div class="s2o-bar" role="presentation">
+        <span style="width: {{ stat ? (stat.moyenne * 10)|round : 0 }}%"></span>
+    </div>
+{% endmacro %}

@@ -29,6 +29,7 @@ class Saison
      * @var Collection<int, Episode>
      */
     #[ORM\OneToMany(targetEntity: Episode::class, mappedBy: 'idSaison')]
+    #[ORM\OrderBy(['numEpisode' => 'ASC'])]
     private Collection $episodes;
 
     public function __construct()

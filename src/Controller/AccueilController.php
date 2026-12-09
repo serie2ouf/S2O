@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Repository\EpisodeRepository;
 use App\Repository\ProduitRepository;
+use App\Service\NoteService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -11,16 +12,14 @@ use Symfony\Component\Routing\Attribute\Route;
 final class AccueilController extends AbstractController
 {
     #[Route('/', name: 'app_accueil_index')]
-    public function index(EpisodeRepository $episodeRepository, ProduitRepository $produitRepository): Response
+    public function index(EpisodeRepository $episodeRepository, ProduitRepository $produitRepository, NoteService $noteService): Response
     {
-        $lesProduits = $produitRepository->findAll();
-        $lesEpisodes = $episodeRepository->findAll();
-        
-        #dd($lesProduits);
+        $lesEpisodes = $episodeRepository->findDernieresSorties(8);
 
         return $this->render('accueil/index.html.twig', [
             'lesEpisodes' => $lesEpisodes,
-            'lesProduits' => $lesProduits,
+            'stats' => $noteService->statsEpisodes($lesEpisodes),
+            'lesProduits' => $produitRepository->findAll(),
         ]);
     }
 }

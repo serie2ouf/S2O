@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\EpisodeRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EpisodeRepository::class)]
@@ -14,7 +15,7 @@ class Episode
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'episodes')]
-    private ?saison $idSaison = null;
+    private ?Saison $idSaison = null;
 
     #[ORM\Column]
     private ?int $numEpisode = null;
@@ -22,17 +23,21 @@ class Episode
     #[ORM\Column(length: 255)]
     private ?string $titreEpisode = null;
 
+    /** Date de diffusion de l'épisode (sert à trier les « dernières sorties »). */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateSortie = null;
+
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getIdSaison(): ?saison
+    public function getIdSaison(): ?Saison
     {
         return $this->idSaison;
     }
 
-    public function setIdSaison(?saison $idSaison): static
+    public function setIdSaison(?Saison $idSaison): static
     {
         $this->idSaison = $idSaison;
 
@@ -59,6 +64,18 @@ class Episode
     public function setTitreEpisode(string $titreEpisode): static
     {
         $this->titreEpisode = $titreEpisode;
+
+        return $this;
+    }
+
+    public function getDateSortie(): ?\DateTimeImmutable
+    {
+        return $this->dateSortie;
+    }
+
+    public function setDateSortie(?\DateTimeImmutable $dateSortie): static
+    {
+        $this->dateSortie = $dateSortie;
 
         return $this;
     }

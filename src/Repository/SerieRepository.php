@@ -16,28 +16,17 @@ class SerieRepository extends ServiceEntityRepository
         parent::__construct($registry, Serie::class);
     }
 
-//    /**
-//     * @return Serie[] Returns an array of Serie objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('s.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Serie
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Séries qui ont au moins une musique (pour le filtre de la page Musique).
+     *
+     * @return Serie[]
+     */
+    public function findAvecMusiques(): array
+    {
+        return $this->createQueryBuilder('s')
+            ->andWhere('EXISTS (SELECT m.id FROM App\Entity\Musique m WHERE m.idSerie = s)')
+            ->orderBy('s.nomSerie', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

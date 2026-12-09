@@ -191,30 +191,17 @@
                 <h2 class="s2o-section-title s2o-display">Sorties récentes</h2>
 
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-md-4">
-                    {% for a in lesEpisodes %}
+                    {% for episode in lesEpisodes %}
                         <div class="col">
-                            <a href="#" class="s2o-card-link">
-                                <article class="s2o-card h-100">
-                                    <div class="s2o-poster">
-                                        <span class="s2o-badge dark">{{ a.idSaison.idSerie.nomSerie }}</span>
-                                        <span class="s2o-badge ep">Ep {{ a.numEpisode }}</span>
-                                        {% if a.idSaison.idSerie.imageSerie %}
-                                            <img src="{{ asset('images/anime/' ~ a.idSaison.idSerie.imageSerie) }}" alt="{{ a.idSaison.idSerie.nomSerie }}" loading="lazy">
-                                        {% else %}
-                                            <i class="bi bi-image"></i>
-                                        {% endif %}
-                                    </div>
-                                    <div class="p-3">
-                                        <h3 class="s2o-card-title">{{ a.titreEpisode }}</h3>
-                                    </div>
-                                </article>
-                            </a>
+                            {% include '_partials/episode_card.html.twig' with {episode: episode, stat: stats[episode.id] ?? null} only %}
                         </div>
+                    {% else %}
+                        <p class="text-muted">Aucun épisode pour le moment.</p>
                     {% endfor %}
                 </div>
 
                 <div class="text-center mt-4">
-                    <a href="#" class="btn btn-primary">Voir toutes les sorties</a>
+                    <a href="{{ path('app_sortie_index') }}" class="btn btn-primary">Voir les 20 dernières sorties</a>
                 </div>
             </section>
 

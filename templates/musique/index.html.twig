@@ -1,7 +1,67 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Musique{% endblock %}
+{% block title %}Musiques – Serie2Ouf{% endblock %}
 
 {% block body %}
-tu es dans musique
+    <div class="container py-4">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+                <h1 class="s2o-section-title s2o-display mb-1">Musiques</h1>
+                <p class="text-muted mb-0">Openings, endings et bandes originales, rangés par série.</p>
+            </div>
+
+            {# Filtre par série : se soumet tout seul quand on change de série #}
+            <form method="get" action="{{ path('app_musique_index') }}" class="d-flex align-items-center gap-2">
+                <label for="filtre-serie" class="mb-0 small">Série</label>
+                <select name="serie" id="filtre-serie" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Toutes les séries</option>
+                    {% for s in series %}
+                        <option value="{{ s.id }}" {{ serieActive == s.id ? 'selected' }}>{{ s.nomSerie }}</option>
+                    {% endfor %}
+                </select>
+                <noscript><button type="submit" class="btn btn-sm btn-primary">Filtrer</button></noscript>
+            </form>
+        </div>
+
+        {% for groupe in groupes %}
+            {% set serie = groupe.serie %}
+            <section class="s2o-card mb-4" style="transform:none;">
+                <div class="s2o-side-header d-flex align-items-center justify-content-between gap-2">
+                    <span><i class="bi bi-music-note-beamed"></i> {{ serie.nomSerie }}</span>
+                    <a href="{{ path('app_serie_show', {id: serie.id}) }}" class="btn btn-sm btn-outline-light">Voir la série</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table s2o-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">Titre</th>
+                                <th>Compositeur</th>
+                                <th class="text-end">Durée</th>
+                                <th class="pe-3 text-end">Année</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for musique in groupe.musiques %}
+                                <tr>
+                                    <td class="ps-3 fw-semibold">{{ musique.nomMusique }}</td>
+                                    <td>{{ musique.compositeurMusique }}</td>
+                                    {# La durée est stockée dans un DateTime : on n'affiche que mm:ss (ou – si elle est vide). #}
+                                    {% set duree = musique.duree ? musique.duree|date('H:i:s') : '00:00:00' %}
+                                    <td class="text-end s2o-meta">
+                                        {{ duree == '00:00:00' ? '–' : (duree starts with '00:' ? musique.duree|date('i:s') : duree) }}
+                                    </td>
+                                    <td class="pe-3 text-end s2o-meta">{{ musique.anneeSortie ? musique.anneeSortie|date('Y') : '–' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% else %}
+            <div class="s2o-card s2o-empty" style="transform:none;">
+                <i class="bi bi-music-note fs-1 d-block mb-2"></i>
+                Aucune musique pour le moment.
+            </div>
+        {% endfor %}
+    </div>
 {% endblock %}

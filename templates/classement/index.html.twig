@@ -1,7 +1,68 @@
 {% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
 
-{% block title %}Classement{% endblock %}
+{% block title %}Classement – Serie2Ouf{% endblock %}
 
 {% block body %}
-tu es dans classement
+    <div class="container py-4">
+        <h1 class="s2o-section-title s2o-display mb-1">Classement des animés</h1>
+        <p class="text-muted mb-3">
+            Top 20 des séries les mieux notées. La note d'une série est la moyenne des notes de tous ses épisodes.
+        </p>
+
+        {# Filtre par genre #}
+        <nav class="s2o-filters mb-4" aria-label="Filtrer par genre">
+            <a href="{{ path('app_classement_index') }}" class="{{ genreActif is null ? 'active' }}">Tous les genres</a>
+            {% for genre in genres %}
+                <a href="{{ path('app_classement_index', {genre: genre.id}) }}" class="{{ genreActif == genre.id ? 'active' }}">{{ genre.libGenre }}</a>
+            {% endfor %}
+        </nav>
+
+        <div class="s2o-card" style="transform:none;">
+            {% if classement is empty %}
+                <div class="s2o-empty">
+                    <i class="bi bi-trophy fs-1 d-block mb-2"></i>
+                    Aucune série notée{{ genreActif ? ' dans ce genre' }} pour le moment.
+                </div>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table s2o-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-3" style="width: 4rem;">#</th>
+                                <th colspan="2">Série</th>
+                                <th>Moyenne</th>
+                                <th class="d-none d-md-table-cell" style="width: 18%;"></th>
+                                <th class="text-end">Votes</th>
+                                <th class="pe-3 text-end d-none d-sm-table-cell">Épisodes notés</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in classement %}
+                                {% set serie = ligne.serie %}
+                                <tr>
+                                    <td class="ps-3"><span class="s2o-podium-num">{{ loop.index }}</span></td>
+                                    <td style="width: 3.5rem;">
+                                        <a href="{{ path('app_serie_show', {id: serie.id}) }}" class="s2o-thumb">
+                                            {% if serie.imageSerie %}
+                                                <img src="{{ asset('images/anime/' ~ serie.imageSerie) }}" alt="" loading="lazy">
+                                            {% endif %}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="{{ path('app_serie_show', {id: serie.id}) }}" class="fw-bold">{{ serie.nomSerie }}</a>
+                                        <div class="s2o-meta">{{ serie.genres|map(g => g.libGenre)|join(', ') }}</div>
+                                    </td>
+                                    <td>{{ note.badge(ligne) }}</td>
+                                    <td class="d-none d-md-table-cell">{{ note.bar(ligne) }}</td>
+                                    <td class="text-end fw-semibold">{{ ligne.votes }}</td>
+                                    <td class="pe-3 text-end d-none d-sm-table-cell s2o-meta">{{ ligne.episodesNotes }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
 {% endblock %}
