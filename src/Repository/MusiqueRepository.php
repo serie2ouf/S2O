@@ -16,28 +16,31 @@ class MusiqueRepository extends ServiceEntityRepository
         parent::__construct($registry, Musique::class);
     }
 
-//    /**
-//     * @return Musique[] Returns an array of Musique objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('m')
-//            ->andWhere('m.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('m.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Musiques rangées par série : [['serie' => Serie, 'musiques' => Musique[]], ...].
+     *
+     * @return list<array{serie: \App\Entity\Serie, musiques: Musique[]}>
+     */
+    public function findGroupeesParSerie(?int $serieId = null): array
+    {
+        $qb = $this->createQueryBuilder('m')
+            ->addSelect('s')
+            ->innerJoin('m.idSerie', 's')
+            ->orderBy('s.nomSerie', 'ASC')
+            ->addOrderBy('m.anneeSortie', 'ASC')
+            ->addOrderBy('m.nomMusique', 'ASC');
 
-//    public function findOneBySomeField($value): ?Musique
-//    {
-//        return $this->createQueryBuilder('m')
-//            ->andWhere('m.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if (null !== $serieId) {
+            $qb->andWhere('s.id = :serie')->setParameter('serie', $serieId);
+        }
+
+        $groupes = [];
+        foreach ($qb->getQuery()->getResult() as $musique) {
+            $serie = $musique->getIdSerie();
+            $groupes[$serie->getId()]['serie'] = $serie;
+            $groupes[$serie->getId()]['musiques'][] = $musique;
+        }
+
+        return array_values($groupes);
+    }
 }

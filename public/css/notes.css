@@ -1,0 +1,218 @@
+/* =========================================================
+   NOTES / CLASSEMENT / MUSIQUE — complète design.css
+   ========================================================= */
+
+/* Pastille de note sur 10 */
+.s2o-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .15rem;
+  padding: .15rem .55rem;
+  border: 2px solid var(--s2o-ink);
+  border-radius: .35rem;
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+  background: var(--s2o-ink-2);
+  white-space: nowrap;
+}
+
+.s2o-score small {
+  font-size: .7em;
+  opacity: .75;
+}
+
+.s2o-score.haute   { background: var(--s2o-blue); }
+.s2o-score.moyenne { background: var(--s2o-ink-2); }
+.s2o-score.basse   { background: var(--s2o-red); }
+.s2o-score.vide    { background: var(--s2o-steel); color: var(--s2o-muted); }
+
+.s2o-score.lg {
+  font-size: 1.6rem;
+  padding: .25rem .8rem;
+  box-shadow: var(--s2o-pop);
+}
+
+/* Pastille posée en bas à droite d'une affiche */
+.s2o-poster .s2o-score {
+  position: absolute;
+  right: .6rem;
+  bottom: .6rem;
+  z-index: 1;
+  font-size: .9rem;
+}
+
+.s2o-meta {
+  font-size: .82rem;
+  color: var(--s2o-muted);
+}
+
+/* Barre de progression de note */
+.s2o-bar {
+  height: .5rem;
+  background: var(--s2o-steel);
+  border-radius: 1rem;
+  overflow: hidden;
+  min-width: 4rem;
+}
+
+.s2o-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--s2o-red);
+}
+
+/* ---------- En-tête de page série ---------- */
+.s2o-hero {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-end;
+  padding: 1.5rem;
+  background: var(--s2o-ink);
+  background-image: var(--s2o-symbols);
+  background-size: 56px 56px;
+  border: 2px solid var(--s2o-ink);
+  border-radius: .6rem;
+  box-shadow: var(--s2o-pop);
+}
+
+.s2o-hero-cover {
+  flex: 0 0 auto;
+  width: 9rem;
+  aspect-ratio: 3 / 4;
+  border: 2px solid #fff;
+  border-radius: .4rem;
+  background: var(--s2o-steel);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--s2o-muted);
+  font-size: 2rem;
+}
+
+.s2o-hero-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 575.98px) {
+  .s2o-hero { flex-direction: column; align-items: flex-start; }
+  .s2o-hero-cover { width: 7rem; }
+}
+
+/* ---------- Onglets de saisons ---------- */
+.s2o-tabs {
+  border-bottom: 0;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+
+.s2o-tabs .nav-link {
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--s2o-text-on-bg);
+  background: var(--s2o-ink-2);
+  border: 2px solid var(--s2o-ink);
+  border-radius: .4rem;
+}
+
+.s2o-tabs .nav-link:hover { color: #fff; background: var(--s2o-slate-3); }
+
+.s2o-tabs .nav-link.active {
+  color: #fff;
+  background: var(--s2o-red);
+  border-color: var(--s2o-ink);
+}
+
+.s2o-tabs .nav-link .s2o-tab-score {
+  margin-left: .4rem;
+  font-size: .8em;
+  opacity: .85;
+}
+
+/* ---------- Tableaux dans les cartes ---------- */
+.s2o-table {
+  margin: 0;
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--s2o-text);
+}
+
+.s2o-table thead th {
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--s2o-muted);
+  border-bottom: 2px solid var(--s2o-ink);
+}
+
+.s2o-table td { vertical-align: middle; }
+
+.s2o-note-form .form-select {
+  width: auto;
+  min-width: 4.5rem;
+  padding-top: .2rem;
+  padding-bottom: .2rem;
+}
+
+/* ---------- Filtres (genres / séries) ---------- */
+.s2o-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.s2o-filters a {
+  padding: .25rem .8rem;
+  border: 2px solid var(--s2o-ink);
+  border-radius: 2rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--s2o-text-on-bg);
+  background: var(--s2o-ink-2);
+  text-decoration: none;
+}
+
+.s2o-filters a:hover { background: var(--s2o-slate-3); color: #fff; }
+.s2o-filters a.active { background: var(--s2o-red); color: #fff; }
+
+/* ---------- Classement ---------- */
+.s2o-podium-num {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-family: 'Exo 2', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  color: #fff;
+  background: var(--s2o-ink);
+  border-radius: .35rem;
+}
+
+tr:nth-child(1) .s2o-podium-num { background: var(--s2o-red); }
+tr:nth-child(2) .s2o-podium-num { background: var(--s2o-blue); }
+tr:nth-child(3) .s2o-podium-num { background: var(--s2o-slate-3); }
+
+.s2o-thumb {
+  display: block;
+  width: 2.8rem;
+  aspect-ratio: 3 / 4;
+  border: 2px solid var(--s2o-ink);
+  border-radius: .25rem;
+  background: var(--s2o-steel);
+  overflow: hidden;
+}
+
+.s2o-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.s2o-empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--s2o-muted);
+}

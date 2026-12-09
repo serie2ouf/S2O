@@ -1,0 +1,33 @@
+{#
+    Carte d'un épisode sorti récemment.
+    Variables : episode (Episode), stat ({moyenne, votes} ou null)
+    Le lien ouvre la page de la série directement sur l'onglet de la saison.
+#}
+{% import '_partials/note.html.twig' as note %}
+{% set saison = episode.idSaison %}
+{% set serie = saison.idSerie %}
+
+<a href="{{ path('app_serie_show', {id: serie.id, _fragment: 'saison-' ~ saison.id}) }}" class="s2o-card-link">
+    <article class="s2o-card h-100">
+        <div class="s2o-poster">
+            <span class="s2o-badge dark">{{ serie.nomSerie }}</span>
+            <span class="s2o-badge ep">S{{ saison.numSaison }} · Ep {{ episode.numEpisode }}</span>
+            {% if serie.imageSerie %}
+                <img src="{{ asset('images/anime/' ~ serie.imageSerie) }}" alt="{{ serie.nomSerie }}" loading="lazy">
+            {% else %}
+                <i class="bi bi-image"></i>
+            {% endif %}
+            {{ note.badge(stat) }}
+        </div>
+        <div class="p-3">
+            <h3 class="s2o-card-title">{{ episode.titreEpisode }}</h3>
+            <div class="s2o-meta d-flex justify-content-between gap-2">
+                <span>
+                    <i class="bi bi-calendar3"></i>
+                    {{ episode.dateSortie ? episode.dateSortie|date('d/m/Y') : 'Date inconnue' }}
+                </span>
+                <span>{{ note.votes(stat) }}</span>
+            </div>
+        </div>
+    </article>
+</a>

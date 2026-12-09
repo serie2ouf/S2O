@@ -21,6 +21,7 @@
             <!-- Styles personnalisés -->
             <link href="{{ asset('css/shop-homepage.css') }}" rel="stylesheet">
             <link href="{{ asset('css/design.css') }}" rel="stylesheet">
+            <link href="{{ asset('css/notes.css') }}" rel="stylesheet">
         {% endblock %}
     </head>
     <body>
@@ -28,6 +29,17 @@
         {% include 'nav.html.twig' %}
         <!-- Page Content -->
         <main class="container-fluid" style="margin:auto;min-height:750px;">
+            {# Messages flash (ex. « note enregistrée ») #}
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="container pt-3">
+                        <div class="alert alert-{{ type }} alert-dismissible fade show mb-0" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endfor %}
             {% block body %}{% endblock %}
         </main>
         <!-- Footer -->

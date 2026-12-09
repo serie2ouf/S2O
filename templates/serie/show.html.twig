@@ -1,0 +1,174 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
+
+{% block title %}{{ serie.nomSerie }} – notes par épisode{% endblock %}
+
+{% block body %}
+    {% set saisons = serie.saisons %}
+
+    <div class="container py-4">
+
+        {# ===================== EN-TÊTE ===================== #}
+        <section class="s2o-hero mb-4">
+            <div class="s2o-hero-cover">
+                {% if serie.imageSerie %}
+                    <img src="{{ asset('images/anime/' ~ serie.imageSerie) }}" alt="{{ serie.nomSerie }}">
+                {% else %}
+                    <i class="bi bi-image"></i>
+                {% endif %}
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    {% for genre in serie.genres %}
+                        <span class="s2o-badge">{{ genre.libGenre }}</span>
+                    {% endfor %}
+                    {% if serie.ageRequis %}
+                        <span class="s2o-badge blue">{{ serie.ageRequis }}+</span>
+                    {% endif %}
+                </div>
+                <h1 class="s2o-display mb-2">{{ serie.nomSerie }}</h1>
+                <p class="mb-0" style="color: var(--s2o-muted-on-bg);">
+                    {{ saisons|length }} saison{{ saisons|length > 1 ? 's' }}
+                    {% if stats.serie %}
+                        · {{ stats.serie.episodesNotes }} épisode{{ stats.serie.episodesNotes > 1 ? 's' }} noté{{ stats.serie.episodesNotes > 1 ? 's' }}
+                        · {{ note.votes(stats.serie) }}
+                    {% endif %}
+                </p>
+            </div>
+            <div class="text-center">
+                <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Moyenne globale</div>
+                {{ note.badge(stats.serie, 'lg') }}
+            </div>
+        </section>
+
+        {% if saisons is empty %}
+            <div class="s2o-card s2o-empty">Aucune saison enregistrée pour cette série.</div>
+        {% else %}
+
+            {# ===================== ONGLETS DES SAISONS ===================== #}
+            <ul class="nav nav-tabs s2o-tabs mb-3" id="saisonsTabs" role="tablist">
+                {% for saison in saisons %}
+                    <li class="nav-item" role="presentation">
+                        <button
+                            class="nav-link {{ loop.first ? 'active' }}"
+                            id="tab-saison-{{ saison.id }}"
+                            data-bs-toggle="tab"
+                            data-bs-target="#saison-{{ saison.id }}"
+                            type="button"
+                            role="tab"
+                            aria-controls="saison-{{ saison.id }}"
+                            aria-selected="{{ loop.first ? 'true' : 'false' }}"
+                        >
+                            Saison {{ saison.numSaison }}
+                            {% set st = stats.saisons[saison.id] ?? null %}
+                            <span class="s2o-tab-score">{{ st ? st.moyenne|number_format(1, ',') : '–' }}</span>
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <div class="tab-content">
+                {% for saison in saisons %}
+                    {% set statSaison = stats.saisons[saison.id] ?? null %}
+                    <div class="tab-pane fade {{ loop.first ? 'show active' }}" id="saison-{{ saison.id }}" role="tabpanel" aria-labelledby="tab-saison-{{ saison.id }}" tabindex="0">
+                        <div class="s2o-card" style="transform:none;">
+
+                            {# Résumé de la saison #}
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 border-bottom border-2 border-dark">
+                                <div>
+                                    <h2 class="h4 mb-1">Saison {{ saison.numSaison }}</h2>
+                                    <div class="s2o-meta">
+                                        {% if saison.dateSaison %}Sortie le {{ saison.dateSaison|date('d/m/Y') }} · {% endif %}
+                                        {{ saison.episodes|length }} épisode{{ saison.episodes|length > 1 ? 's' }}
+                                        {% if statSaison %} · {{ note.votes(statSaison) }}{% endif %}
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="s2o-meta">Moyenne de la saison</span>
+                                    {{ note.badge(statSaison, 'lg') }}
+                                </div>
+                            </div>
+
+                            {# Épisodes #}
+                            <div class="table-responsive">
+                                <table class="table s2o-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-3">N°</th>
+                                            <th>Titre</th>
+                                            <th class="d-none d-md-table-cell">Sortie</th>
+                                            <th>Note</th>
+                                            <th class="d-none d-sm-table-cell" style="width: 18%;"></th>
+                                            <th class="d-none d-md-table-cell">Votes</th>
+                                            <th class="pe-3 text-end">Ma note</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for episode in saison.episodes %}
+                                            {% set stat = stats.episodes[episode.id] ?? null %}
+                                            <tr>
+                                                <td class="ps-3 fw-bold">{{ episode.numEpisode }}</td>
+                                                <td>{{ episode.titreEpisode }}</td>
+                                                <td class="d-none d-md-table-cell s2o-meta">{{ episode.dateSortie ? episode.dateSortie|date('d/m/Y') : '–' }}</td>
+                                                <td>{{ note.badge(stat) }}</td>
+                                                <td class="d-none d-sm-table-cell">{{ note.bar(stat) }}</td>
+                                                <td class="d-none d-md-table-cell s2o-meta">{{ stat ? stat.votes : 0 }}</td>
+                                                <td class="pe-3 text-end">
+                                                    {% if is_granted('ROLE_USER') %}
+                                                        {% set maNote = mesNotes[episode.id] ?? null %}
+                                                        <form method="post" action="{{ path('app_episode_noter', {id: episode.id}) }}" class="s2o-note-form d-inline-flex gap-1 justify-content-end">
+                                                            <input type="hidden" name="_token" value="{{ csrf_token('noter-episode-' ~ episode.id) }}">
+                                                            <label class="visually-hidden" for="note-{{ episode.id }}">Ma note pour l'épisode {{ episode.numEpisode }}</label>
+                                                            <select name="note" id="note-{{ episode.id }}" class="form-select form-select-sm" required>
+                                                                <option value="" {{ maNote is null ? 'selected' }} disabled>–</option>
+                                                                {% for n in noteMax..noteMin %}
+                                                                    <option value="{{ n }}" {{ maNote is same as(n) ? 'selected' }}>{{ n }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                            <button type="submit" class="btn btn-sm btn-primary" title="{{ maNote is null ? 'Noter' : 'Modifier ma note' }}">
+                                                                <i class="bi {{ maNote is null ? 'bi-star' : 'bi-arrow-repeat' }}"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% else %}
+                                                        <a href="{{ path('app_login') }}" class="small">Connecte-toi pour noter</a>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% else %}
+                                            <tr><td colspan="7" class="s2o-empty">Aucun épisode dans cette saison.</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="mt-4 d-flex flex-wrap gap-2">
+            <a href="{{ path('app_sortie_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-left"></i> Sorties récentes</a>
+            <a href="{{ path('app_classement_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-trophy"></i> Classement</a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Ouvre l'onglet de la saison indiquée dans l'URL (#saison-12) et garde l'URL à jour.
+        document.addEventListener('DOMContentLoaded', () => {
+            const ouvrir = () => {
+                const bouton = document.querySelector('[data-bs-target="' + location.hash + '"]');
+                if (location.hash && bouton) {
+                    bootstrap.Tab.getOrCreateInstance(bouton).show();
+                }
+            };
+            ouvrir();
+            window.addEventListener('hashchange', ouvrir);
+            document.querySelectorAll('#saisonsTabs [data-bs-toggle="tab"]').forEach((b) =>
+                b.addEventListener('shown.bs.tab', () => history.replaceState(null, '', b.dataset.bsTarget))
+            );
+        });
+    </script>
+{% endblock %}
