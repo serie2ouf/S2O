@@ -116,14 +116,23 @@ final class MangaController extends AbstractController
 
         /** @var Profil $profil */
         $profil = $this->getUser();
-        $notation = $noterChapitresRepository->findOneBy(['idChapitre' => $chapitre, 'idProfil' => $profil])
-            ?? (new NoterChapitres())->setIdChapitre($chapitre)->setIdProfil($profil);
+        $message = \sprintf('Ta note de %d/10 pour le chapitre %d a été enregistrée.', $note, $chapitre->getNumChapitre());
+
+        // EntityManager vidé : seule la note est enregistrée (voir SerieController::noter).
+        $chapitreId = $chapitre->getId();
+        $profilId = $profil->getId();
+        $em->clear();
+
+        $notation = $noterChapitresRepository->findOneBy(['idChapitre' => $chapitreId, 'idProfil' => $profilId])
+            ?? (new NoterChapitres())
+                ->setIdChapitre($em->getReference(Chapitre::class, $chapitreId))
+                ->setIdProfil($em->getReference(Profil::class, $profilId));
         $notation->setNote($note);
 
         $em->persist($notation);
         $em->flush();
 
-        $this->addFlash('success', \sprintf('Ta note de %d/10 pour le chapitre %d a été enregistrée.', $note, $chapitre->getNumChapitre()));
+        $this->addFlash('success', $message);
 
         return $retour;
     }

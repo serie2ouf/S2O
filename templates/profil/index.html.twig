@@ -9,7 +9,7 @@
     <div class="container py-4">
         {# ---------- En-tête ---------- #}
         <section class="s2o-hero mb-4">
-            <div class="s2o-hero-cover s2o-avatar">{{ nom|first|upper }}</div>
+            <div class="s2o-hero-cover s2o-profil-avatar">{{ nom|first|upper }}</div>
             <div class="flex-grow-1">
                 {% if is_granted('ROLE_ADMIN') %}<span class="s2o-badge mb-2">Admin</span>{% endif %}
                 <h1 class="s2o-display mb-1">{{ nom }}</h1>

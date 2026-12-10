@@ -8,7 +8,7 @@
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
             <div>
                 <h1 class="s2o-section-title s2o-display mb-1">Musiques</h1>
-                <p class="text-muted mb-0">Openings, endings et bandes originales, rangés par série. Note-les sur 10 !</p>
+                <p class="text-muted mb-0">Openings, endings et bandes originales, rangés par série. Clique sur une musique pour la noter sur 10.</p>
             </div>
 
             {# Filtre par série : se soumet tout seul quand on change de série #}
@@ -47,33 +47,20 @@
                         <tbody>
                             {% for musique in groupe.musiques %}
                                 {% set stat = stats[musique.id] ?? null %}
+                                {% set maNote = mesNotes[musique.id] ?? null %}
                                 <tr id="musique-{{ musique.id }}">
-                                    <td class="ps-3 fw-semibold">{{ musique.nomMusique }}</td>
+                                    <td class="ps-3 fw-semibold"><a href="{{ path('app_musique_show', {id: musique.id}) }}">{{ musique.nomMusique }}</a></td>
                                     <td>{{ musique.compositeurMusique }}</td>
                                     <td class="text-end s2o-meta">{{ musique.dureeFormatee ?? '–' }}</td>
                                     <td class="text-end s2o-meta d-none d-md-table-cell">{{ musique.anneeSortie ? musique.anneeSortie|date('Y') : '–' }}</td>
                                     <td>{{ note.badge(stat) }}</td>
-                                    <td class="d-none d-md-table-cell s2o-meta">{{ stat ? stat.votes : 0 }}</td>
+                                    <td class="d-none d-md-table-cell s2o-meta">{{ note.votes(stat) }}</td>
                                     <td class="pe-3 text-end">
-                                        {% if is_granted('ROLE_USER') %}
-                                            {% set maNote = mesNotes[musique.id] ?? null %}
-                                            <form method="post" action="{{ path('app_musique_noter', {id: musique.id}) }}" class="s2o-note-form d-inline-flex gap-1 justify-content-end">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('noter-musique-' ~ musique.id) }}">
-                                                {% if serieActive %}<input type="hidden" name="serie" value="{{ serieActive }}">{% endif %}
-                                                <label class="visually-hidden" for="note-musique-{{ musique.id }}">Ma note pour {{ musique.nomMusique }}</label>
-                                                <select name="note" id="note-musique-{{ musique.id }}" class="form-select form-select-sm" required>
-                                                    <option value="" {{ maNote is null ? 'selected' }} disabled>–</option>
-                                                    {% for n in noteMax..noteMin %}
-                                                        <option value="{{ n }}" {{ maNote is same as(n) ? 'selected' }}>{{ n }}</option>
-                                                    {% endfor %}
-                                                </select>
-                                                <button type="submit" class="btn btn-sm btn-primary" title="{{ maNote is null ? 'Noter' : 'Modifier ma note' }}">
-                                                    <i class="bi {{ maNote is null ? 'bi-star' : 'bi-arrow-repeat' }}"></i>
-                                                </button>
-                                            </form>
-                                        {% else %}
-                                            <a href="{{ path('app_login') }}" class="small">Connecte-toi pour noter</a>
-                                        {% endif %}
+                                        <a href="{{ path('app_musique_show', {id: musique.id}) }}"
+                                           class="btn btn-sm {{ maNote is null ? 'btn-primary' : 'btn-outline-dark' }}"
+                                           title="{{ maNote is null ? 'Noter cette musique' : 'Modifier ma note' }}">
+                                            {% if maNote is null %}<i class="bi bi-star"></i> Noter{% else %}<i class="bi bi-star-fill"></i> {{ maNote }}/10{% endif %}
+                                        </a>
                                     </td>
                                 </tr>
                             {% endfor %}

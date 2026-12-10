@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
+
+{% block title %}{{ musique.nomMusique }} – Musiques{% endblock %}
+
+{% block body %}
+    {% set serie = musique.idSerie %}
+    <div class="container py-4" style="max-width: 900px;">
+        <section class="s2o-hero mb-4">
+            <div class="s2o-hero-cover">
+                {% if serie and serie.imageSerie %}
+                    <img src="{{ asset('images/anime/' ~ serie.imageSerie) }}" alt="">
+                {% else %}
+                    <i class="bi bi-music-note-beamed"></i>
+                {% endif %}
+            </div>
+            <div class="flex-grow-1">
+                {% if serie %}
+                    <a href="{{ path('app_musique_index', {serie: serie.id}) }}" class="s2o-badge dark text-decoration-none mb-2">{{ serie.nomSerie }}</a>
+                {% endif %}
+                <h1 class="s2o-display h2 mb-2">{{ musique.nomMusique }}</h1>
+                <p class="mb-0" style="color: var(--s2o-muted-on-bg);">
+                    <i class="bi bi-person"></i> {{ musique.compositeurMusique }}
+                    {% if musique.dureeFormatee %} · <i class="bi bi-clock"></i> {{ musique.dureeFormatee }}{% endif %}
+                    {% if musique.anneeSortie %} · {{ musique.anneeSortie|date('Y') }}{% endif %}
+                    · {{ note.votes(stat) }}
+                </p>
+            </div>
+            <div class="text-center">
+                <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Note moyenne</div>
+                {{ note.badge(stat, 'lg') }}
+            </div>
+        </section>
+
+        <section class="s2o-card p-4" style="transform:none;">
+            <h2 class="h4 mb-3">{{ maNote is null ? 'Noter cette musique' : 'Ta note : ' ~ maNote ~ '/10' }}</h2>
+            {% if is_granted('ROLE_USER') %}
+                <form method="post" action="{{ path('app_musique_noter', {id: musique.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('noter-musique-' ~ musique.id) }}">
+                    <div class="d-flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Note sur 10">
+                        {% for n in noteMin..noteMax %}
+                            <input type="radio" class="btn-check" name="note" id="note-{{ n }}" value="{{ n }}" {{ maNote is same as(n) ? 'checked' }} required>
+                            <label class="btn btn-outline-dark fw-bold" for="note-{{ n }}" style="min-width: 3rem;">{{ n }}</label>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi {{ maNote is null ? 'bi-star' : 'bi-arrow-repeat' }}"></i>
+                        {{ maNote is null ? 'Valider ma note' : 'Modifier ma note' }}
+                    </button>
+                </form>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-primary">Se connecter pour noter</a>
+            {% endif %}
+        </section>
+
+        <div class="mt-4 d-flex flex-wrap gap-2">
+            <a href="{{ path('app_musique_index', serie ? {serie: serie.id} : {}) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-left"></i> Musiques{{ serie ? ' de ' ~ serie.nomSerie }}</a>
+            {% if serie %}
+                <a href="{{ path('app_serie_show', {id: serie.id}) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-tv"></i> Voir la série</a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
