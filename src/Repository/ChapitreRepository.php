@@ -16,28 +16,25 @@ class ChapitreRepository extends ServiceEntityRepository
         parent::__construct($registry, Chapitre::class);
     }
 
-//    /**
-//     * @return Chapitre[] Returns an array of Chapitre objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Une page de chapitres d'un manga, du premier au dernier.
+     *
+     * @return Chapitre[]
+     */
+    public function findPageDuLivre(int $livreId, int $debut, int $limite): array
+    {
+        return $this->createQueryBuilder('c')
+            ->andWhere('c.idLivre = :livre')
+            ->setParameter('livre', $livreId)
+            ->orderBy('c.numChapitre', 'ASC')
+            ->setFirstResult($debut)
+            ->setMaxResults($limite)
+            ->getQuery()
+            ->getResult();
+    }
 
-//    public function findOneBySomeField($value): ?Chapitre
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    public function countDuLivre(int $livreId): int
+    {
+        return $this->count(['idLivre' => $livreId]);
+    }
 }

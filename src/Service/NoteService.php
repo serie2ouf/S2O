@@ -2,8 +2,10 @@
 
 namespace App\Service;
 
+use App\Entity\Chapitre;
 use App\Entity\Episode;
 use App\Entity\Serie;
+use App\Repository\NoterChapitresRepository;
 use App\Repository\NoterEpisodesRepository;
 use App\Repository\SerieRepository;
 
@@ -19,6 +21,7 @@ final class NoteService
     public function __construct(
         private readonly NoterEpisodesRepository $noterEpisodesRepository,
         private readonly SerieRepository $serieRepository,
+        private readonly NoterChapitresRepository $noterChapitresRepository,
     ) {
     }
 
@@ -100,6 +103,65 @@ final class NoteService
         usort($classement, static fn (array $a, array $b): int => [$b['moyenne'], $b['votes']] <=> [$a['moyenne'], $a['votes']]);
 
         return \array_slice($classement, 0, $limite);
+    }
+
+    /**
+     * Note globale de chaque série notée : [serieId => {moyenne, votes, episodesNotes}].
+     *
+     * @return array<int, array{moyenne: float, votes: int, episodesNotes: int}>
+     */
+    public function statsToutesSeries(): array
+    {
+        return $this->grouperEtAgreger($this->noterEpisodesRepository->statsParEpisode(), 'serieId');
+    }
+
+    /**
+     * Note globale de chaque manga noté : moyenne des notes de ses chapitres.
+     *
+     * @return array<int, array{moyenne: float, votes: int, episodesNotes: int}>
+     */
+    public function statsTousLivres(): array
+    {
+        return $this->grouperEtAgreger($this->noterChapitresRepository->statsParChapitre(), 'livreId');
+    }
+
+    /** @return array{moyenne: float, votes: int, episodesNotes: int}|null */
+    public function statsLivre(int $livreId): ?array
+    {
+        return $this->grouperEtAgreger($this->noterChapitresRepository->statsParChapitre($livreId), 'livreId')[$livreId] ?? null;
+    }
+
+    /**
+     * Stats de chaque chapitre d'une liste : [chapitreId => {moyenne, votes}].
+     *
+     * @param Chapitre[] $chapitres
+     *
+     * @return array<int, array{moyenne: float, votes: int}>
+     */
+    public function statsChapitres(array $chapitres): array
+    {
+        $ids = array_map(static fn (Chapitre $c): int => $c->getId(), $chapitres);
+        $stats = [];
+        foreach ($this->noterChapitresRepository->statsParChapitre(chapitreIds: $ids) as $l) {
+            $stats[$l['chapitreId']] = ['moyenne' => $l['moyenne'], 'votes' => $l['votes']];
+        }
+
+        return $stats;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $lignes
+     *
+     * @return array<int, array{moyenne: float, votes: int, episodesNotes: int}>
+     */
+    private function grouperEtAgreger(array $lignes, string $cle): array
+    {
+        $groupes = [];
+        foreach ($lignes as $ligne) {
+            $groupes[$ligne[$cle]][] = $ligne;
+        }
+
+        return array_map($this->agreger(...), $groupes);
     }
 
     /**

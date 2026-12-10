@@ -1,16 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Sorties récentes – Serie2Ouf{% endblock %}
+{% block title %}Dernières sorties – Serie2Ouf{% endblock %}
 
 {% block body %}
     <div class="container py-4">
-        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
-            <div>
-                <h1 class="s2o-section-title s2o-display mb-1">Sorties récentes</h1>
-                <p class="text-muted mb-0">Les {{ lesEpisodes|length }} derniers épisodes sortis et leur note moyenne sur 10. Clique sur un épisode pour voir toutes les notes de la série, saison par saison.</p>
-            </div>
-            <a href="{{ path('app_classement_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-trophy"></i> Voir le classement</a>
-        </div>
+        <h1 class="s2o-section-title s2o-display mb-1">Dernières sorties</h1>
+        <p class="text-muted mb-3">
+            {{ total }} épisode{{ total > 1 ? 's' }}, du plus récent au plus ancien. Clique sur un épisode pour le noter.
+        </p>
+
+        {# Filtre par genre #}
+        <nav class="s2o-filters mb-4" aria-label="Filtrer par genre">
+            <a href="{{ path('app_sortie_index') }}" class="{{ genreActif is null ? 'active' }}">Tous les genres</a>
+            {% for genre in genres %}
+                <a href="{{ path('app_sortie_index', {genre: genre.id}) }}" class="{{ genreActif == genre.id ? 'active' }}">{{ genre.libGenre }}</a>
+            {% endfor %}
+        </nav>
 
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
             {% for episode in lesEpisodes %}
@@ -19,12 +24,28 @@
                 </div>
             {% else %}
                 <div class="col-12">
-                    <div class="s2o-card s2o-empty">
+                    <div class="s2o-card s2o-empty" style="transform:none;">
                         <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
-                        Aucun épisode pour le moment.
+                        Aucun épisode{{ genreActif ? ' dans ce genre' }} pour le moment.
                     </div>
                 </div>
             {% endfor %}
         </div>
+
+        {# Pagination : 24 épisodes par page #}
+        {% if nbPages > 1 %}
+            {% set filtre = genreActif ? {genre: genreActif} : {} %}
+            <nav class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-4" aria-label="Pages">
+                {% if page > 1 %}
+                    <a class="btn btn-sm btn-outline-light" href="{{ path('app_sortie_index', filtre|merge({page: 1})) }}" title="Première page"><i class="bi bi-chevron-double-left"></i></a>
+                    <a class="btn btn-sm btn-primary" href="{{ path('app_sortie_index', filtre|merge({page: page - 1})) }}"><i class="bi bi-chevron-left"></i> Précédent</a>
+                {% endif %}
+                <span class="px-2" style="color: var(--s2o-text-on-bg);">Page {{ page }} / {{ nbPages }}</span>
+                {% if page < nbPages %}
+                    <a class="btn btn-sm btn-primary" href="{{ path('app_sortie_index', filtre|merge({page: page + 1})) }}">Suivant <i class="bi bi-chevron-right"></i></a>
+                    <a class="btn btn-sm btn-outline-light" href="{{ path('app_sortie_index', filtre|merge({page: nbPages})) }}" title="Dernière page"><i class="bi bi-chevron-double-right"></i></a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </div>
 {% endblock %}
