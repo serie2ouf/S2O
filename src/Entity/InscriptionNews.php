@@ -2,11 +2,13 @@
 
 namespace App\Entity;
 
-use App\Repository\InsciptionNewsRepository;
+use App\Repository\InscriptionNewsRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: InsciptionNewsRepository::class)]
-class InsciptionNews
+/** Inscription à la newsletter. La table garde son ancien nom (insciption_news) : seule la classe est corrigée. */
+#[ORM\Entity(repositoryClass: InscriptionNewsRepository::class)]
+#[ORM\Table(name: 'insciption_news')]
+class InscriptionNews
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -1,0 +1,17 @@
+{% extends 'page/_layout.html.twig' %}
+{% block titre_page %}À propos{% endblock %}
+{% block contenu %}
+    <h2>Serie2Ouf, c'est quoi ?</h2>
+    <p>Serie2Ouf est un site communautaire pour les fans d'animes, de mangas et de musiques de séries. Tu peux y suivre les dernières sorties, noter chaque épisode, chapitre ou musique sur 10, et voir le classement de la communauté.</p>
+
+    <h2>Ce que tu peux faire</h2>
+    <ul>
+        <li>Suivre les <a href="{{ path('app_sortie_index') }}">dernières sorties</a> d'épisodes et de chapitres ;</li>
+        <li>Noter les épisodes, les chapitres et les <a href="{{ path('app_musique_index') }}">musiques</a> ;</li>
+        <li>Consulter le <a href="{{ path('app_classement_index') }}">classement</a> des séries les mieux notées ;</li>
+        <li>Trouver des goodies dans la <a href="{{ path('app_goodie_index') }}">boutique</a>.</li>
+    </ul>
+
+    <h2>L'équipe</h2>
+    <p><span class="s2o-a-completer">[À compléter : qui est derrière le projet, dans quel cadre il a été créé.]</span></p>
+{% endblock %}
