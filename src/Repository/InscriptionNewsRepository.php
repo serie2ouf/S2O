@@ -2,22 +2,22 @@
 
 namespace App\Repository;
 
-use App\Entity\InsciptionNews;
+use App\Entity\InscriptionNews;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<InsciptionNews>
+ * @extends ServiceEntityRepository<InscriptionNews>
  */
-class InsciptionNewsRepository extends ServiceEntityRepository
+class InscriptionNewsRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, InsciptionNews::class);
+        parent::__construct($registry, InscriptionNews::class);
     }
 
 //    /**
-//     * @return InsciptionNews[] Returns an array of InsciptionNews objects
+//     * @return InscriptionNews[] Returns an array of InscriptionNews objects
 //     */
 //    public function findByExampleField($value): array
 //    {
@@ -31,7 +31,7 @@ class InsciptionNewsRepository extends ServiceEntityRepository
 //        ;
 //    }
 
-//    public function findOneBySomeField($value): ?InsciptionNews
+//    public function findOneBySomeField($value): ?InscriptionNews
 //    {
 //        return $this->createQueryBuilder('i')
 //            ->andWhere('i.exampleField = :val')

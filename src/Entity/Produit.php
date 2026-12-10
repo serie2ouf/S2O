@@ -23,8 +23,9 @@ class Produit
     #[ORM\Column(length: 255)]
     private ?string $nomProduit = null;
 
-    #[ORM\Column]
-    private ?float $prixProduit = null;
+    /** Prix en euros, stocké en DECIMAL(10,2) (pas de float : pas d'erreur d'arrondi). Doctrine le renvoie en texte. */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private ?string $prixProduit = null;
 
     /**
      * Description complète affichée sur la fiche du goodie (texte long).
@@ -92,12 +93,12 @@ class Produit
 
     public function getPrixProduit(): ?float
     {
-        return $this->prixProduit;
+        return null === $this->prixProduit ? null : (float) $this->prixProduit;
     }
 
-    public function setPrixProduit(float $prixProduit): static
+    public function setPrixProduit(float|string $prixProduit): static
     {
-        $this->prixProduit = $prixProduit;
+        $this->prixProduit = number_format((float) $prixProduit, 2, '.', '');
 
         return $this;
     }

@@ -1,0 +1,25 @@
+{% extends 'page/_layout.html.twig' %}
+{% block titre_page %}Conditions générales d'utilisation{% endblock %}
+{% block contenu %}
+    <p class="s2o-meta">Texte de base à faire relire et à adapter.</p>
+
+    <h2>1. Objet</h2>
+    <p>Les présentes conditions encadrent l'utilisation du site Serie2Ouf. Créer un compte ou utiliser le site vaut acceptation de ces conditions.</p>
+
+    <h2>2. Compte</h2>
+    <p>Tu es responsable de ton compte et de ton mot de passe. Les informations données à l'inscription doivent être exactes. Un seul compte par personne.</p>
+
+    <h2>3. Comportement</h2>
+    <p>Tu t'engages à respecter les <a href="{{ path('app_page_regles') }}">règles de la communauté</a>. En cas de manquement, l'équipe peut suspendre ou bannir ton compte.</p>
+
+    <h2>4. Boutique</h2>
+    <p>Les prix sont indiqués en euros, toutes taxes comprises. Une commande validée est enregistrée sur ton compte ; elle n'est confirmée que dans la limite des stocks disponibles. <span class="s2o-a-completer">[À compléter : paiement, livraison, droit de rétractation de 14 jours, retours.]</span></p>
+
+    <h2>5. Responsabilité</h2>
+    <p>Les informations sur les œuvres (dates, titres) sont données à titre indicatif. L'équipe fait de son mieux pour qu'elles soient exactes mais ne peut le garantir.</p>
+
+    <h2>6. Modification</h2>
+    <p>Ces conditions peuvent évoluer. La version en ligne est celle qui s'applique.</p>
+
+    <p class="s2o-meta mt-4">Dernière mise à jour : <span class="s2o-a-completer">[date]</span></p>
+{% endblock %}
