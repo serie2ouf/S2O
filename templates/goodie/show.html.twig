@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ produit.nomProduit }} – Boutique Serie2Ouf{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <nav aria-label="Fil d'Ariane" class="mb-3 small s2o-ariane">
+            <a href="{{ path('app_accueil_index') }}">Accueil</a> /
+            <a href="{{ path('app_goodie_index') }}">Boutique</a>
+            {% if produit.idCategorie %}
+                / <a href="{{ path('app_goodie_index', {categorie: produit.idCategorie.id}) }}">{{ produit.idCategorie.libCategorie }}</a>
+            {% endif %}
+            / <span aria-current="page">{{ produit.nomProduit }}</span>
+        </nav>
+
+        <div class="s2o-card s2o-produit" style="transform:none;">
+            <div class="row g-0">
+                {# ---------- Image ---------- #}
+                <div class="col-md-5">
+                    <div class="s2o-produit-image">
+                        {% if produit.imageProduit %}
+                            <img src="{{ asset('images/goodie/' ~ produit.imageProduit) }}" alt="{{ produit.nomProduit }}">
+                        {% else %}
+                            <i class="bi bi-bag"></i>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# ---------- Infos + achat ---------- #}
+                <div class="col-md-7">
+                    <div class="p-4 d-flex flex-column h-100">
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% if produit.idCategorie %}<span class="s2o-badge">{{ produit.idCategorie.libCategorie }}</span>{% endif %}
+                            {% if produit.idSerie %}
+                                <a href="{{ path('app_serie_show', {id: produit.idSerie.id}) }}" class="s2o-badge blue text-decoration-none">{{ produit.idSerie.nomSerie }}</a>
+                            {% endif %}
+                        </div>
+
+                        <h1 class="s2o-display h2 mb-2">{{ produit.nomProduit }}</h1>
+                        <div class="s2o-prix fs-3 mb-2">{{ produit.prixProduit|number_format(2, ',', ' ') }} €</div>
+
+                        {# Stock #}
+                        <p class="mb-3">
+                            {% if not produit.estEnStock %}
+                                <span class="s2o-stock rupture"><i class="bi bi-x-circle-fill"></i> Rupture de stock</span>
+                            {% elseif produit.stock <= 5 %}
+                                <span class="s2o-stock bas"><i class="bi bi-exclamation-circle-fill"></i> Plus que {{ produit.stock }} en stock</span>
+                            {% else %}
+                                <span class="s2o-stock ok"><i class="bi bi-check-circle-fill"></i> En stock</span>
+                            {% endif %}
+                        </p>
+
+                        <h2 class="h6 text-uppercase fw-bold mb-1">Description</h2>
+                        <div class="mb-4 s2o-description">{{ produit.descProduit|nl2br }}</div>
+
+                        <dl class="row small mb-4 s2o-caracteristiques">
+                            {% if produit.idSerie %}<dt class="col-5 col-sm-4">Série</dt><dd class="col-7 col-sm-8">{{ produit.idSerie.nomSerie }}</dd>{% endif %}
+                            {% if produit.idCategorie %}<dt class="col-5 col-sm-4">Catégorie</dt><dd class="col-7 col-sm-8">{{ produit.idCategorie.libCategorie }}</dd>{% endif %}
+                            {% if produit.aDesTailles %}<dt class="col-5 col-sm-4">Tailles</dt><dd class="col-7 col-sm-8">{{ produit.tailles|join(', ') }}</dd>{% endif %}
+                            <dt class="col-5 col-sm-4">Référence</dt><dd class="col-7 col-sm-8">S2O-{{ '%05d'|format(produit.id) }}</dd>
+                        </dl>
+
+                        {# Ajout au panier : on choisit taille + quantité, puis on est envoyé vers le panier #}
+                        <form method="post" action="{{ path('app_panier_ajouter', {id: produit.id}) }}" class="mt-auto">
+                            <input type="hidden" name="_token" value="{{ csrf_token('panier-ajouter-' ~ produit.id) }}">
+
+                            {% if produit.aDesTailles %}
+                                <fieldset class="mb-3">
+                                    <legend class="form-label fs-6 mb-1">Taille</legend>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% for taille in produit.tailles %}
+                                            <input type="radio" class="btn-check" name="taille" id="taille-{{ loop.index }}" value="{{ taille }}" required {{ not produit.estEnStock ? 'disabled' }}>
+                                            <label class="btn btn-outline-dark s2o-taille" for="taille-{{ loop.index }}">{{ taille }}</label>
+                                        {% endfor %}
+                                    </div>
+                                </fieldset>
+                            {% endif %}
+
+                            <div class="d-flex flex-wrap align-items-end gap-2">
+                                <div>
+                                    <label for="qte" class="form-label mb-1">Quantité</label>
+                                    <input type="number" name="qte" id="qte" value="1" min="1" max="{{ max(1, min(produit.stock, 99)) }}" class="form-control s2o-qte" {{ not produit.estEnStock ? 'disabled' }}>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-lg flex-grow-1" {{ not produit.estEnStock ? 'disabled' }}>
+                                    <i class="bi bi-bag-plus"></i> Ajouter au panier
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if similaires is not empty %}
+            <h2 class="s2o-section-title s2o-display mt-5">Dans le même univers</h2>
+            <div class="row row-cols-2 row-cols-md-4 g-3 g-md-4">
+                {% for autre in similaires %}
+                    <div class="col">{% include 'goodie/_card.html.twig' with {produit: autre} only %}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

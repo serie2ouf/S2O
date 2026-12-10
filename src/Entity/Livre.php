@@ -21,7 +21,12 @@ class Livre
     /**
      * @var Collection<int, Chapitre>
      */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imageLivre = null;
+
+    /** Du plus récent au plus ancien (les chapitres sans date en dernier sur SQL Server). */
     #[ORM\OneToMany(targetEntity: Chapitre::class, mappedBy: 'idLivre')]
+    #[ORM\OrderBy(['dateSortie' => 'DESC', 'numChapitre' => 'DESC'])]
     private Collection $chapitres;
 
     public function __construct()
@@ -49,6 +54,18 @@ class Livre
     /**
      * @return Collection<int, Chapitre>
      */
+    public function getImageLivre(): ?string
+    {
+        return $this->imageLivre;
+    }
+
+    public function setImageLivre(?string $imageLivre): static
+    {
+        $this->imageLivre = $imageLivre;
+
+        return $this;
+    }
+
     public function getChapitres(): Collection
     {
         return $this->chapitres;

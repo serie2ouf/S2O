@@ -23,8 +23,12 @@ class Musique
     #[ORM\Column(length: 255)]
     private ?string $compositeurMusique = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $Duree = null;
+    /**
+     * Durée en secondes (ex. 90 = 1:30).
+     * Avant, la durée était dans une colonne DATE : l'heure était perdue et toutes les durées valaient 0.
+     */
+    #[ORM\Column(nullable: true)]
+    private ?int $dureeSecondes = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $anneeSortie = null;
@@ -70,16 +74,29 @@ class Musique
         return $this;
     }
 
-    public function getDuree(): ?\DateTime
+    public function getDureeSecondes(): ?int
     {
-        return $this->Duree;
+        return $this->dureeSecondes;
     }
 
-    public function setDuree(\DateTime $Duree): static
+    public function setDureeSecondes(?int $dureeSecondes): static
     {
-        $this->Duree = $Duree;
+        $this->dureeSecondes = $dureeSecondes;
 
         return $this;
+    }
+
+    /** Durée lisible : « 1:30 », « 1:02:05 », ou null si inconnue. */
+    public function getDureeFormatee(): ?string
+    {
+        if (null === $this->dureeSecondes || $this->dureeSecondes <= 0) {
+            return null;
+        }
+        $h = intdiv($this->dureeSecondes, 3600);
+        $m = intdiv($this->dureeSecondes % 3600, 60);
+        $s = $this->dureeSecondes % 60;
+
+        return $h > 0 ? \sprintf('%d:%02d:%02d', $h, $m, $s) : \sprintf('%d:%02d', $m, $s);
     }
 
     public function getAnneeSortie(): ?\DateTime

@@ -1,0 +1,9 @@
+{#
+    Carte d'une sortie récente (épisode ou chapitre), voir App\Service\SortieService.
+    Variables : sortie ({type, item}), stats (notes des épisodes), images (images des mangas, [livreId => chemin])
+#}
+{% if sortie.type == 'episode' %}
+    {% include '_partials/episode_card.html.twig' with {episode: sortie.item, stat: stats[sortie.item.id] ?? null} only %}
+{% else %}
+    {% include '_partials/chapitre_card.html.twig' with {chapitre: sortie.item, image: images[sortie.item.idLivre.id] ?? null} only %}
+{% endif %}

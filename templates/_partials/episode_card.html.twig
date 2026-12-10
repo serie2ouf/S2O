@@ -1,13 +1,13 @@
 {#
     Carte d'un épisode sorti récemment.
     Variables : episode (Episode), stat ({moyenne, votes} ou null)
-    Le lien ouvre la page de la série directement sur l'onglet de la saison.
+    Le lien ouvre la page de l'épisode, où l'on peut le noter.
 #}
 {% import '_partials/note.html.twig' as note %}
 {% set saison = episode.idSaison %}
 {% set serie = saison.idSerie %}
 
-<a href="{{ path('app_serie_show', {id: serie.id, _fragment: 'saison-' ~ saison.id}) }}" class="s2o-card-link">
+<a href="{{ path('app_episode_show', {id: episode.id}) }}" class="s2o-card-link">
     <article class="s2o-card h-100">
         <div class="s2o-poster">
             <span class="s2o-badge dark">{{ serie.nomSerie }}</span>

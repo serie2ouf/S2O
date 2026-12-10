@@ -29,4 +29,30 @@ class SerieRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Date du dernier épisode de chaque série : [serieId => 'Y-m-d'] (les séries sans épisode daté sont absentes).
+     *
+     * @return array<int, string>
+     */
+    public function derniereSortieParSerie(): array
+    {
+        $lignes = $this->createQueryBuilder('s')
+            ->select('s.id AS serieId', 'MAX(e.dateSortie) AS derniereSortie')
+            ->innerJoin('s.saisons', 'sa')
+            ->innerJoin('sa.episodes', 'e')
+            ->andWhere('e.dateSortie IS NOT NULL')
+            ->groupBy('s.id')
+            ->getQuery()
+            ->getArrayResult();
+
+        $dates = [];
+        foreach ($lignes as $ligne) {
+            $dates[(int) $ligne['serieId']] = $ligne['derniereSortie'] instanceof \DateTimeInterface
+                ? $ligne['derniereSortie']->format('Y-m-d')
+                : substr((string) $ligne['derniereSortie'], 0, 10);
+        }
+
+        return $dates;
+    }
 }

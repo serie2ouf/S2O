@@ -11,16 +11,10 @@
     {route: 'app_manga_index',      icon: 'bi-book',                label: 'Manga'},
     {route: 'app_musique_index',    icon: 'bi-music-note-beamed',   label: 'Musique'},
     {route: 'app_classement_index', icon: 'bi-trophy',              label: 'Classement'},
-    {route: 'app_sortie_index',     icon: 'bi-calendar-event',      label: 'Sorties récentes'},
+    {route: 'app_sortie_index',     icon: 'bi-calendar-event',      label: 'Dernières sorties'},
+    {route: 'app_goodie_index',     icon: 'bi-bag',                 label: 'Boutique'},
 ] %}
-
-<style>
-    body {
-        padding-top: 0 !important;
-        margin-top: 0 !important;
-    }
-    
-</style>
+{% set nbPanier = panier_nombre() %}
 
 <header class="s2o-header">
     <div class="container">
@@ -29,6 +23,12 @@
                 <span class="s2o-logo-plate">
                     <img src="{{ asset('images/logo-serie2ouf.png') }}" alt="Serie2Ouf" class="s2o-logo">
                 </span>
+            </a>
+
+            {# Panier : visible sur toutes les pages, même menu replié sur mobile #}
+            <a href="{{ path('app_panier_index') }}" class="s2o-panier-btn order-lg-last ms-auto ms-lg-3 me-2 me-lg-0 {{ route starts with 'app_panier' ? 'active' }}" aria-label="Mon panier ({{ nbPanier }} article{{ nbPanier > 1 ? 's' }})">
+                <i class="bi bi-bag-fill"></i>
+                {% if nbPanier > 0 %}<span class="s2o-panier-badge">{{ nbPanier > 99 ? '99+' : nbPanier }}</span>{% endif %}
             </a>
 
             <button
@@ -61,14 +61,8 @@
 
                 <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2">
                     {% if app.user %}
-                        {#
-                            Nom affiché : on prend le pseudo de l'entité User s'il existe
-                            (getUsername() / getPseudo()), sinon la partie avant le @ de l'email.
-                            Adapte `username` si ton champ s'appelle autrement (ex: pseudo).
-                        #}
-                        {% set displayName = app.user.username is defined
-                            ? app.user.username
-                            : (app.user.userIdentifier|split('@')|first) %}
+                        {# Nom affiché : le nom d'utilisateur du Profil, sinon la partie avant le @ de l'email. #}
+                        {% set displayName = app.user.nomUtilisateur|trim ?: (app.user.userIdentifier|split('@')|first) %}
 
                         <div class="dropdown">
                             <button
@@ -84,6 +78,11 @@
                                 <li>
                                     <a class="dropdown-item" href="{{ path('app_profil_index') }}">
                                         <i class="bi bi-person-fill"></i> Mon profil
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ path('app_commande_index') }}">
+                                        <i class="bi bi-receipt"></i> Mes commandes
                                     </a>
                                 </li>
                                 <li>
