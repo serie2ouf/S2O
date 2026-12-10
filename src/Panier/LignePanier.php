@@ -17,6 +17,6 @@ final readonly class LignePanier
 
     public function getSousTotal(): float
     {
-        return $this->qte * (float) $this->produit->getPrixProduit();
+        return round($this->qte * (float) $this->produit->getPrixProduit(), 2);
     }
 }

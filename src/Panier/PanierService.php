@@ -128,7 +128,7 @@ final class PanierService
      */
     public function getTotal(?array $lignes = null): float
     {
-        return array_sum(array_map(static fn (LignePanier $l): float => $l->getSousTotal(), $lignes ?? $this->getLignes()));
+        return round(array_sum(array_map(static fn (LignePanier $l): float => $l->getSousTotal(), $lignes ?? $this->getLignes())), 2);
     }
 
     /**

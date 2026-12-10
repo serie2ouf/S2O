@@ -20,10 +20,12 @@ class Message
     #[ORM\ManyToOne(inversedBy: 'messagesRecus')]
     private ?Profil $idProfilEnvoyer = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $contenueMessage = null;
+    /** La colonne garde son ancien nom (contenue_message) : seule la propriété PHP est corrigée. */
+    #[ORM\Column(name: 'contenue_message', length: 255)]
+    private ?string $contenuMessage = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    /** Date ET heure d'envoi (avant : date seule, impossible de trier les messages d'une même journée). */
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTime $dateMessage = null;
 
     public function getId(): ?int
@@ -55,14 +57,14 @@ class Message
         return $this;
     }
 
-    public function getContenueMessage(): ?string
+    public function getContenuMessage(): ?string
     {
-        return $this->contenueMessage;
+        return $this->contenuMessage;
     }
 
-    public function setContenueMessage(string $contenueMessage): static
+    public function setContenuMessage(string $contenuMessage): static
     {
-        $this->contenueMessage = $contenueMessage;
+        $this->contenuMessage = $contenuMessage;
 
         return $this;
     }

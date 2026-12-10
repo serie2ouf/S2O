@@ -1,0 +1,21 @@
+{% extends 'page/_layout.html.twig' %}
+{% block titre_page %}Questions fréquentes{% endblock %}
+{% block contenu %}
+    <h2>Comment noter un épisode, un chapitre ou une musique ?</h2>
+    <p>Connecte-toi, ouvre l'épisode ou le chapitre (depuis les dernières sorties, la page Anime ou la page Manga), choisis une note de 0 à 10 et valide. Pour les musiques, la note se donne directement dans le tableau de la page Musique. Tu peux changer ta note quand tu veux.</p>
+
+    <h2>Comment est calculée la note d'une série ?</h2>
+    <p>C'est la moyenne des notes de ses épisodes. Le classement ne prend en compte que les séries qui ont reçu des votes.</p>
+
+    <h2>Faut-il un compte pour commander un goodie ?</h2>
+    <p>Tu peux remplir ton panier sans compte. Il faut par contre être connecté pour valider la commande ; ton panier est conservé pendant la connexion.</p>
+
+    <h2>Comment payer ma commande ?</h2>
+    <p><span class="s2o-a-completer">[À compléter : aujourd'hui la commande est enregistrée sans paiement en ligne. Explique ici comment elle est réglée et livrée.]</span></p>
+
+    <h2>Comment changer mon nom d'utilisateur ?</h2>
+    <p>Sur la page <a href="{{ path('app_profil_index') }}">Mon profil</a>, une fois connecté.</p>
+
+    <h2>Une autre question ?</h2>
+    <p>Écris-nous à <a href="mailto:contact@serie2ouf.fr">contact@serie2ouf.fr</a>.</p>
+{% endblock %}

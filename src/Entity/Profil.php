@@ -7,21 +7,25 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: ProfilRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
-class Profil implements UserInterface, PasswordAuthenticatedUserInterface
+class Profil implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
+    public const STATUT_ACTIF = 'nonBanni';
+    public const STATUT_BANNI = 'banni';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    private ?string $email = ' ';
+    private ?string $email = null;
 
     /**
      * @var list<string> The user roles
@@ -33,10 +37,11 @@ class Profil implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
-    private ?string $password = ' ';
+    private ?string $password = null;
 
+    /** Voir STATUT_ACTIF / STATUT_BANNI. Un compte banni ne peut plus se connecter (App\Security\UserChecker). */
     #[ORM\Column(length: 255)]
-    private ?string $statut = 'nonBanni';
+    private ?string $statut = self::STATUT_ACTIF;
 
     #[ORM\Column]
     private ?int $nbSuivis = 0;
@@ -49,12 +54,7 @@ class Profil implements UserInterface, PasswordAuthenticatedUserInterface
 
 
     #[ORM\Column(length: 255)]
-    private ?string $nomUtilisateur = ' ';
-
-
-
-    #[ORM\Column(length: 255)]
-    private ?string $roleProfil = 'ROLE_USER';
+    private ?string $nomUtilisateur = null;
 
     /**
      * @var Collection<int, Commande>
@@ -156,6 +156,33 @@ class Profil implements UserInterface, PasswordAuthenticatedUserInterface
         return $data;
     }
 
+    /**
+     * Appelé par Symfony à chaque requête : si l'utilisateur en base a changé (mot de passe, rôles, ou banni entre-temps),
+     * la session est fermée et il doit se reconnecter (le UserChecker refusera alors un compte banni).
+     */
+    public function isEqualTo(UserInterface $user): bool
+    {
+        if (!$user instanceof self) {
+            return false;
+        }
+
+        // $this = utilisateur gardé en session (mot de passe réduit à son empreinte crc32c, voir __serialize),
+        // $user = utilisateur relu en base. Même règle que Symfony (ContextListener::hasUserChanged).
+        $motDePasseInchange = null === $this->password
+            || $user->getPassword() === $this->password
+            || (8 === \strlen($this->password) && hash('crc32c', (string) $user->getPassword()) === $this->password);
+
+        return $motDePasseInchange
+            && $user->getUserIdentifier() === $this->getUserIdentifier()
+            && $user->getRoles() == $this->getRoles()
+            && $user->estBanni() === $this->estBanni();
+    }
+
+    public function estBanni(): bool
+    {
+        return self::STATUT_BANNI === $this->statut;
+    }
+
     public function getStatut(): ?string
     {
         return $this->statut;
@@ -216,17 +243,6 @@ class Profil implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getRoleProfil(): ?string
-    {
-        return $this->roleProfil;
-    }
-
-    public function setRoleProfil(string $roleProfil): static
-    {
-        $this->roleProfil = $roleProfil;
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Message>
