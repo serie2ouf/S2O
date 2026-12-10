@@ -1,286 +1,100 @@
 {% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
 
-{% block title %}Profil de {{ app.user.nomUtilisateur ?? 'Utilisateur' }} - Serie2Ouf{% endblock %}
+{% block title %}Mon profil – Serie2Ouf{% endblock %}
 
 {% block body %}
-<style>
-    :root {
-        --bg-dark: #121418;
-        --card-bg: #1e222d;
-        --card-border: #2a2f3d;
-        --accent-red: #e50914;
-        --text-main: #ffffff;
-        --text-sub: #9ca3af;
-    }
+    {% set nom = profil.nomUtilisateur|trim ?: (profil.userIdentifier|split('@')|first) %}
 
-    body {
-        background-color: var(--bg-dark);
-        color: var(--text-main);
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    .profile-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
-    }
-
-    /* En-tête du profil */
-    .profile-header {
-        background: linear-gradient(135deg, #1f2430 0%, #111319 100%);
-        border: 1px solid var(--card-border);
-        border-radius: 16px;
-        padding: 30px;
-        display: flex;
-        align-items: center;
-        gap: 25px;
-        margin-bottom: 30px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
-
-    .avatar-wrapper {
-        position: relative;
-    }
-
-    .profile-avatar {
-        width: 100px;
-        height: 100px;
-        border-radius: 50%;
-        background-color: var(--accent-red);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2.5rem;
-        font-weight: bold;
-        color: #fff;
-        border: 4px solid var(--card-border);
-    }
-
-    .user-details h1 {
-        margin: 0 0 8px 0;
-        font-size: 2rem;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .user-badge {
-        background: var(--accent-red);
-        font-size: 0.75rem;
-        padding: 3px 10px;
-        border-radius: 20px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-
-    .user-meta {
-        color: var(--text-sub);
-        font-size: 0.95rem;
-        margin: 0;
-    }
-
-    /* Grille de statistiques rapides */
-    .stats-bar {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 15px;
-        margin-bottom: 30px;
-    }
-
-    .stat-card {
-        background: var(--card-bg);
-        border: 1px solid var(--card-border);
-        padding: 15px 20px;
-        border-radius: 12px;
-        text-align: center;
-    }
-
-    .stat-card .number {
-        font-size: 1.6rem;
-        font-weight: bold;
-        color: var(--accent-red);
-    }
-
-    .stat-card .label {
-        font-size: 0.85rem;
-        color: var(--text-sub);
-    }
-
-    /* Grille 2x2 alignée pour le contenu */
-    .content-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 25px;
-    }
-
-    @media (max-width: 900px) {
-        .content-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .section-card {
-        background: var(--card-bg);
-        border: 1px solid var(--card-border);
-        border-radius: 16px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-
-    .section-title {
-        font-size: 1.25rem;
-        margin-top: 0;
-        margin-bottom: 15px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid var(--card-border);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .item-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .item-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: rgba(255, 255, 255, 0.03);
-        padding: 10px 14px;
-        border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .item-info {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .item-tag {
-        font-size: 0.8rem;
-        color: var(--text-sub);
-        background: rgba(255,255,255,0.08);
-        padding: 2px 8px;
-        border-radius: 4px;
-    }
-</style>
-
-<div class="profile-container">
-
-    <!-- En-tête Utilisateur -->
-    <div class="profile-header">
-        <div class="avatar-wrapper">
-            <div class="profile-avatar">
-                {{ app.user ? app.user.nomUtilisateur|first|upper : 'A' }}
+    <div class="container py-4">
+        {# ---------- En-tête ---------- #}
+        <section class="s2o-hero mb-4">
+            <div class="s2o-hero-cover s2o-avatar">{{ nom|first|upper }}</div>
+            <div class="flex-grow-1">
+                {% if is_granted('ROLE_ADMIN') %}<span class="s2o-badge mb-2">Admin</span>{% endif %}
+                <h1 class="s2o-display mb-1">{{ nom }}</h1>
+                <p class="mb-0" style="color: var(--s2o-muted-on-bg);"><i class="bi bi-envelope"></i> {{ profil.email }}</p>
             </div>
+        </section>
+
+        {# ---------- Chiffres ---------- #}
+        <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+            {% for chiffre in [
+                {valeur: nbNotesEpisodes,  libelle: 'épisode(s) noté(s)', icone: 'bi-tv'},
+                {valeur: nbNotesChapitres, libelle: 'chapitre(s) noté(s)', icone: 'bi-book'},
+                {valeur: nbNotesMusiques,  libelle: 'musique(s) notée(s)', icone: 'bi-music-note-beamed'},
+                {valeur: commandes|length, libelle: 'commande(s) récente(s)', icone: 'bi-bag'},
+            ] %}
+                <div class="col">
+                    <div class="s2o-card p-3 h-100 text-center" style="transform:none;">
+                        <i class="bi {{ chiffre.icone }} fs-4"></i>
+                        <div class="s2o-display fs-2">{{ chiffre.valeur }}</div>
+                        <div class="s2o-meta">{{ chiffre.libelle }}</div>
+                    </div>
+                </div>
+            {% endfor %}
         </div>
-        <div class="user-details">
-            <h1>
-                {{ app.user ? app.user.nomUtilisateur : 'admin' }} 
-            </h1> {{ app.user.email }}</p>
+
+        <div class="row g-4">
+            {# ---------- Dernières notes ---------- #}
+            <section class="col-lg-7">
+                <div class="s2o-card" style="transform:none;">
+                    <div class="s2o-side-header"><i class="bi bi-star-fill me-1"></i> Mes dernières notes d'épisodes</div>
+                    {% for notation in dernieresNotes %}
+                        {% set episode = notation.idEpisode %}
+                        <a href="{{ path('app_episode_show', {id: episode.id}) }}" class="s2o-rank">
+                            <span class="s2o-rank-num">{{ notation.note }}</span>
+                            <span class="s2o-rank-title">
+                                {{ episode.idSaison.idSerie.nomSerie }}
+                                <span class="d-block small fw-normal">S{{ episode.idSaison.numSaison }} · Ép. {{ episode.numEpisode }} – {{ episode.titreEpisode }}</span>
+                            </span>
+                            <span class="s2o-rank-score">/10</span>
+                        </a>
+                    {% else %}
+                        <div class="s2o-empty">
+                            Tu n'as encore noté aucun épisode.
+                            <div class="mt-2"><a href="{{ path('app_sortie_index') }}" class="btn btn-sm btn-primary">Voir les dernières sorties</a></div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <aside class="col-lg-5">
+                {# ---------- Modifier mon nom ---------- #}
+                <div class="s2o-card mb-4" style="transform:none;">
+                    <div class="s2o-side-header"><i class="bi bi-pencil me-1"></i> Mon nom d'utilisateur</div>
+                    <form method="post" action="{{ path('app_profil_nom') }}" class="p-3">
+                        <input type="hidden" name="_token" value="{{ csrf_token('profil-nom') }}">
+                        <label for="nomUtilisateur" class="form-label">Nom affiché sur le site</label>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="nomUtilisateur" name="nomUtilisateur" value="{{ profil.nomUtilisateur }}" class="form-control"
+                                   minlength="{{ nomMin }}" maxlength="{{ nomMax }}" required>
+                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        </div>
+                        <div class="form-text">Entre {{ nomMin }} et {{ nomMax }} caractères.</div>
+                    </form>
+                </div>
+
+                {# ---------- Mes commandes ---------- #}
+                <div class="s2o-card" style="transform:none;">
+                    <div class="s2o-side-header"><i class="bi bi-receipt me-1"></i> Mes dernières commandes</div>
+                    {% for commande in commandes %}
+                        <a href="{{ path('app_commande_show', {id: commande.id}) }}" class="s2o-rank">
+                            <span class="s2o-rank-num">{{ commande.id }}</span>
+                            <span class="s2o-rank-title">
+                                {{ commande.dateCommande|date('d/m/Y') }}
+                                <span class="d-block small fw-normal">{{ commande.lignes|reduce((n, l) => n + l.qte, 0) }} article(s)</span>
+                            </span>
+                            <span class="s2o-rank-score">{{ commande.total|number_format(2, ',', ' ') }} €</span>
+                        </a>
+                    {% else %}
+                        <div class="s2o-empty small">Aucune commande pour le moment.</div>
+                    {% endfor %}
+                    <div class="p-2 border-top border-2 border-dark">
+                        <a href="{{ path('app_commande_index') }}" class="btn btn-sm btn-outline-dark w-100">Toutes mes commandes</a>
+                    </div>
+                </div>
+            </aside>
         </div>
     </div>
-
-    <!-- Barre de statistiques -->
-    <div class="stats-bar">
-        <div class="stat-card">
-            <div class="number">{{ app.user.nbSuivis ?? 0 }}</div>
-            <div class="label">Abonnements (Suivis)</div>
-        </div>
-        <div class="stat-card">
-            <div class="number">{{ app.user.nbsuiveur ?? 0 }}</div>
-            <div class="label">Abonnés (Suiveurs)</div>
-        </div>
-        <div class="stat-card">
-            <div class="number">15</div>
-            <div class="label">Musiques favorites</div>
-        </div>
-        <div class="stat-card">
-            <div class="number">8</div>
-            <div class="label">Personnages favoris</div>
-        </div>
-    </div>
-
-    <!-- Grille alignée des 4 rubriques -->
-    <div class="content-grid">
-
-        <!-- Section 1 : Animes -->
-        <div class="section-card">
-            <div>
-                <h2 class="section-title">📺 Animes favoris</h2>
-                <ul class="item-list">
-                    <li class="item-row">
-                        <div class="item-info"><span>One Piece</span></div>
-                        <span class="item-tag">Ep. 1080</span>
-                    </li>
-                    <li class="item-row">
-                        <div class="item-info"><span>L'Attaque des Titans</span></div>
-                        <span class="item-tag">Terminé</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Section 2 : Livres / Mangas -->
-        <div class="section-card">
-            <div>
-                <h2 class="section-title">📖 Mangas & Livres</h2>
-                <ul class="item-list">
-                    <li class="item-row">
-                        <div class="item-info"><span>Black Clover</span></div>
-                        <span class="item-tag">Chap. 368</span>
-                    </li>
-                    <li class="item-row">
-                        <div class="item-info"><span>Mushoku Tensei</span></div>
-                        <span class="item-tag">Tome 12</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Section 3 : Musiques -->
-        <div class="section-card">
-            <div>
-                <h2 class="section-title">🎵 Musiques d'OST</h2>
-                <ul class="item-list">
-                    <li class="item-row">
-                        <div class="item-info"><span>Guren no Yumiya</span></div>
-                        <span class="item-tag">Linked Horizon</span>
-                    </li>
-                    <li class="item-row">
-                        <div class="item-info"><span>We Are!</span></div>
-                        <span class="item-tag">Hiroshi Kitadani</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Section 4 : Personnages -->
-        <div class="section-card">
-            <div>
-                <h2 class="section-title">👤 Personnages favoris</h2>
-                <ul class="item-list">
-                    <li class="item-row">
-                        <div class="item-info"><span>Roronoa Zoro</span></div>
-                        <span class="item-tag">One Piece</span>
-                    </li>
-                    <li class="item-row">
-                        <div class="item-info"><span>Livaï Ackerman</span></div>
-                        <span class="item-tag">SNK</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-    </div>
-</div>
 {% endblock %}

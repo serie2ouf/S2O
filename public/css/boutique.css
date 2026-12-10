@@ -81,3 +81,19 @@
 .s2o-taille { min-width: 3rem; font-weight: 700; }
 .btn-check:checked + .s2o-taille { background: var(--s2o-ink); color: #fff; }
 .s2o-qte { width: 5rem; }
+
+/* Profil */
+.s2o-avatar {
+  display: grid;
+  place-items: center;
+  background: var(--s2o-red);
+  color: #fff;
+  font-family: "Exo 2", sans-serif;
+  font-size: 3rem;
+  font-weight: 800;
+}
+
+/* Pages d'information (À propos, FAQ, CGU…) */
+.s2o-page h2 { font-size: 1.25rem; margin-top: 1.75rem; font-weight: 800; }
+.s2o-page h2:first-child { margin-top: 0; }
+.s2o-page .s2o-a-completer { background: #fff3cd; padding: 0 .25rem; border-radius: .25rem; }

@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\LigneCommandeRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: LigneCommandeRepository::class)]
@@ -25,8 +26,8 @@ class LigneCommande
     private ?Produit $idProduit = null;
 
     /** Prix du produit au moment de la commande (ne bouge plus si le prix du produit change). */
-    #[ORM\Column(options: ['default' => 0])]
-    private float $prixUnitaire = 0;
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, options: ['default' => 0])]
+    private string $prixUnitaire = '0.00';
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $taille = null;
@@ -74,12 +75,12 @@ class LigneCommande
 
     public function getPrixUnitaire(): float
     {
-        return $this->prixUnitaire;
+        return (float) $this->prixUnitaire;
     }
 
-    public function setPrixUnitaire(float $prixUnitaire): static
+    public function setPrixUnitaire(float|string $prixUnitaire): static
     {
-        $this->prixUnitaire = $prixUnitaire;
+        $this->prixUnitaire = number_format((float) $prixUnitaire, 2, '.', '');
 
         return $this;
     }
@@ -98,6 +99,6 @@ class LigneCommande
 
     public function getSousTotal(): float
     {
-        return $this->qte * $this->prixUnitaire;
+        return round($this->qte * (float) $this->prixUnitaire, 2);
     }
 }

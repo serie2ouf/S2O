@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{#
+    Mise en page commune des pages d'information.
+    Les passages surlignés en jaune (classe s2o-a-completer) sont à remplacer par tes vraies informations.
+#}
+{% block title %}{{ block('titre_page') }} – Serie2Ouf{% endblock %}
+
+{% block body %}
+    <div class="container py-4" style="max-width: 900px;">
+        <h1 class="s2o-section-title s2o-display mb-4">{% block titre_page %}{% endblock %}</h1>
+        <article class="s2o-card p-4 s2o-page" style="transform:none;">
+            {% block contenu %}{% endblock %}
+        </article>
+    </div>
+{% endblock %}

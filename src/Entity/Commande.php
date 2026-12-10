@@ -113,6 +113,6 @@ class Commande
             $total += $ligne->getSousTotal();
         }
 
-        return $total;
+        return round($total, 2);
     }
 }
