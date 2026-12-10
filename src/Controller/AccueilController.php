@@ -14,7 +14,7 @@ final class AccueilController extends AbstractController
     #[Route('/', name: 'app_accueil_index')]
     public function index(EpisodeRepository $episodeRepository, ProduitRepository $produitRepository, NoteService $noteService): Response
     {
-        $lesEpisodes = $episodeRepository->findDernieresSorties(8);
+        $lesEpisodes = $episodeRepository->findDernieresSorties(20);
 
         return $this->render('accueil/index.html.twig', [
             'lesEpisodes' => $lesEpisodes,

@@ -1,248 +1,46 @@
 {% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
 
-{% block title %}Accueil{% endblock %}
+{% block title %}Anime – Serie2Ouf{% endblock %}
 
 {% block body %}
-{# ---------- Données factices (à remplacer par les vraies entités) ---------- #}
-{% set anime = [
-    {titre: 'Titre de l’anime 1', type: 'Série', note: 4.5},
-    {titre: 'Titre de l’anime 2', type: 'Film', note: 4.0},
-    {titre: 'Titre de l’anime 3', type: 'Série', note: 3.5},
-    {titre: 'Titre de l’anime 4', type: 'Série', note: 5.0},
-    {titre: 'Titre de l’anime 5', type: 'OVA', note: 4.0},
-    {titre: 'Titre de l’anime 6', type: 'Série', note: 3.0},
-    {titre: 'Titre de l’anime 7', type: 'Série', note: 4.5},
-    {titre: 'Titre de l’anime 8', type: 'Film', note: 3.5},
-] %}
+    <div class="container py-4">
+        <h1 class="s2o-section-title s2o-display mb-1">Anime</h1>
+        <p class="text-muted mb-3">{{ series|length }} série{{ series|length > 1 ? 's' }}. Choisis une série, puis un épisode pour le noter.</p>
 
-{% set mieux_notes = [
-    {titre: 'Re: ZERO', note: '54/20'},
-    {titre: 'Deuxième de la liste', note: '9.2'},
-    {titre: 'Troisième de la liste', note: '9.0'},
-    {titre: 'Quatrième de la liste', note: '8.9'},
-    {titre: 'Cinquième de la liste', note: '8.7'},
-] %}
+        <nav class="s2o-filters mb-4" aria-label="Filtrer par genre">
+            <a href="{{ path('app_anime_index') }}" class="{{ genreActif is null ? 'active' }}">Tous les genres</a>
+            {% for genre in genres %}
+                <a href="{{ path('app_anime_index', {genre: genre.id}) }}" class="{{ genreActif == genre.id ? 'active' }}">{{ genre.libGenre }}</a>
+            {% endfor %}
+        </nav>
 
-<style>
-    /* Styles propres à l'accueil — à déplacer dans theme.css si tu préfères */
-    .s2o-section-title {
-        display: flex;
-        align-items: center;
-        gap: .6rem;
-        margin-bottom: 1.25rem;
-        font-size: 1.6rem;
-    }
-
-    .s2o-section-title::before {
-        content: "";
-        width: .9rem;
-        height: .9rem;
-        background: var(--s2o-red);
-        flex: 0 0 auto;
-    }
-
-    /* Rectangle "affiche" provisoire */
-    .s2o-poster {
-        position: relative;
-        aspect-ratio: 16 / 9;
-        border-bottom: 2px solid var(--s2o-ink);
-        border-radius: .45rem .45rem 0 0;
-        background:
-            repeating-linear-gradient(45deg, transparent 0 14px, rgba(13, 14, 18, .05) 14px 28px),
-            var(--s2o-steel);
-        display: grid;
-        place-items: center;
-        color: var(--s2o-muted);
-        font-size: 2.5rem;
-        overflow: hidden;
-    }
-
-    .s2o-poster .s2o-badge {
-        position: absolute;
-        top: .6rem;
-        left: .6rem;
-        font-size: .75rem;
-    }
-
-    .s2o-poster .s2o-badge.ep {
-        left: auto;
-        right: .6rem;
-    }
-
-    .s2o-card-link {
-        display: block;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .s2o-card-title {
-        font-family: 'Exo 2', sans-serif;
-        font-style: italic;
-        font-weight: 700;
-        font-size: 1rem;
-        line-height: 1.25;
-        margin: 0 0 .35rem;
-        color: var(--s2o-ink);
-    }
-
-    .s2o-card-link:hover .s2o-card-title {
-        color: var(--s2o-red);
-    }
-
-    /* Colonne latérale */
-    .s2o-side {
-        position: sticky;
-        top: 6.5rem; /* sous le bandeau collant */
-    }
-
-    .s2o-side-header {
-        background: var(--s2o-ink);
-        background-image: var(--s2o-symbols);
-        background-size: 56px 56px;
-        color: #fff;
-        padding: .8rem 1rem;
-        border-radius: .45rem .45rem 0 0;
-        font-family: 'Exo 2', sans-serif;
-        font-style: italic;
-        font-weight: 800;
-        font-size: 1.15rem;
-    }
-
-    .s2o-rank {
-        display: flex;
-        align-items: center;
-        gap: .85rem;
-        padding: .75rem 1rem;
-        color: var(--s2o-text);
-        text-decoration: none;
-        border-bottom: 2px solid var(--s2o-border);
-        transition: background-color .12s, color .12s;
-    }
-
-    .s2o-rank:last-child {
-        border-bottom: 0;
-    }
-
-    .s2o-rank:hover {
-        background: var(--s2o-red);
-        color: #fff;
-    }
-
-    .s2o-rank-num {
-        flex: 0 0 auto;
-        width: 2rem;
-        height: 2rem;
-        display: grid;
-        place-items: center;
-        font-family: 'Exo 2', sans-serif;
-        font-style: italic;
-        font-weight: 800;
-        color: #fff;
-        background: var(--s2o-ink);
-        border-radius: .3rem;
-    }
-
-    .s2o-rank:hover .s2o-rank-num {
-        background: #fff;
-        color: var(--s2o-red);
-    }
-
-    .s2o-rank-thumb {
-        flex: 0 0 auto;
-        width: 2.6rem;
-        aspect-ratio: 3 / 4;
-        border: 2px solid var(--s2o-ink);
-        border-radius: .25rem;
-        background: var(--s2o-steel);
-    }
-
-    .s2o-rank-title {
-        flex: 1 1 auto;
-        min-width: 0;
-        font-weight: 700;
-        font-size: .92rem;
-        line-height: 1.2;
-    }
-
-    .s2o-rank-score {
-        flex: 0 0 auto;
-        font-family: 'Exo 2', sans-serif;
-        font-style: italic;
-        font-weight: 800;
-        color: var(--s2o-red);
-    }
-
-    .s2o-rank:hover .s2o-rank-score {
-        color: #fff;
-    }
-</style>
-
-<div class="container py-4">
-    <div class="row g-4">
-
-
-<div class="container py-4">
-    <div class="row g-4">
-
-        {# ===================== CENTRE : sorties récentes ===================== #}
-        <section class="col-lg-9">
-            <h2 class="s2o-section-title s2o-display">Tous les animes</h2>
-
-            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-md-4">
-                {% for a in anime %}
-                    <div class="col">
-                        <a href="#" class="s2o-card-link">
-                            <article class="s2o-card h-100">
-                                <div class="s2o-poster">
-                                    <span class="s2o-badge dark">{{ a.type }}</span>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 g-md-4">
+            {% for serie in series %}
+                {% set stat = stats[serie.id] ?? null %}
+                <div class="col">
+                    <a href="{{ path('app_serie_show', {id: serie.id}) }}" class="s2o-card-link">
+                        <article class="s2o-card h-100">
+                            <div class="s2o-poster" style="aspect-ratio: 3 / 4;">
+                                {% if serie.imageSerie %}
+                                    <img src="{{ asset('images/anime/' ~ serie.imageSerie) }}" alt="{{ serie.nomSerie }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
+                                {% else %}
                                     <i class="bi bi-image"></i>
+                                {% endif %}
+                                {{ note.badge(stat) }}
+                            </div>
+                            <div class="p-3">
+                                <h2 class="s2o-card-title">{{ serie.nomSerie }}</h2>
+                                <div class="s2o-meta">
+                                    {{ serie.saisons|length }} saison{{ serie.saisons|length > 1 ? 's' }} · {{ note.votes(stat) }}
                                 </div>
-                                <div class="p-3">
-                                    <h3 class="s2o-card-title">{{ a.titre }}</h3>
-                                    <div class="s2o-rating small" aria-label="Note : {{ a.note }} sur 5">
-                                        {% for i in 1..5 %}
-                                            {% if a.note >= i %}
-                                                <i class="bi bi-star-fill"></i>
-                                            {% elseif a.note >= i - 0.5 %}
-                                                <i class="bi bi-star-half"></i>
-                                            {% else %}
-                                                <i class="bi bi-star"></i>
-                                            {% endif %}
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                            </article>
-                        </a>
-                    </div>
-                {% endfor %}
-            </div>
-
-            <div class="text-center mt-4">
-                <a href="#" class="btn btn-primary">Voir toutes les sorties</a>
-            </div>
-        </section>
-
-        {# ===================== CÔTÉ : mieux notés récemment ===================== #}
-        <aside class="col-lg-3">
-            <div class="s2o-side">
-                <div class="s2o-card" style="transform:none;">
-                    <div class="s2o-side-header">
-                        <i class="bi bi-trophy-fill me-1"></i> Les mieux notés
-                    </div>
-                    <div>
-                        {% for a in mieux_notes %}
-                            <a href="#" class="s2o-rank">
-                                <span class="s2o-rank-num">{{ loop.index }}</span>
-                                <span class="s2o-rank-thumb"></span>
-                                <span class="s2o-rank-title">{{ a.titre }}</span>
-                                <span class="s2o-rank-score">{{ a.note }}</span>
-                            </a>
-                        {% endfor %}
-                    </div>
+                            </div>
+                        </article>
+                    </a>
                 </div>
-            </div>
-        </aside>
-
+            {% else %}
+                <div class="col-12"><div class="s2o-card s2o-empty" style="transform:none;">Aucune série dans ce genre.</div></div>
+            {% endfor %}
+        </div>
     </div>
-</div>
 {% endblock %}

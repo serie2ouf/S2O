@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
+
+{% block title %}{{ livre.titre }} – chapitres{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <section class="s2o-hero mb-4">
+            <div class="s2o-hero-cover">
+                {% if image %}<img src="{{ asset('images/anime/' ~ image) }}" alt="{{ livre.titre }}">{% else %}<i class="bi bi-book"></i>{% endif %}
+            </div>
+            <div class="flex-grow-1">
+                <span class="s2o-badge mb-2">Manga</span>
+                <h1 class="s2o-display mb-2">{{ livre.titre }}</h1>
+                <p class="mb-0" style="color: var(--s2o-muted-on-bg);">
+                    {{ total }} chapitre{{ total > 1 ? 's' }}
+                    {% if statLivre %} · {{ statLivre.episodesNotes }} noté{{ statLivre.episodesNotes > 1 ? 's' }} · {{ note.votes(statLivre) }}{% endif %}
+                </p>
+            </div>
+            <div class="text-center">
+                <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Moyenne globale</div>
+                {{ note.badge(statLivre, 'lg') }}
+            </div>
+        </section>
+
+        <div class="s2o-card p-3" style="transform:none;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">
+                    Chapitres {{ chapitres|first ? chapitres|first.numChapitre : 0 }} à {{ chapitres|last ? chapitres|last.numChapitre : 0 }}
+                </h2>
+                <span class="s2o-meta">Clique sur un chapitre pour le noter. Un contour bleu indique ceux que tu as déjà notés.</span>
+            </div>
+
+            {# Une pastille par chapitre, colorée selon sa note moyenne #}
+            <div class="d-flex flex-wrap gap-2">
+                {% for chapitre in chapitres %}
+                    {% set stat = stats[chapitre.id] ?? null %}
+                    {% set niveau = stat ? (stat.moyenne >= 7.5 ? 'haute' : (stat.moyenne >= 5 ? 'moyenne' : 'basse')) : 'vide' %}
+                    {% set dejaNote = mesNotes[chapitre.id] is defined %}
+                    <a href="{{ path('app_chapitre_show', {id: chapitre.id}) }}"
+                       class="s2o-score {{ niveau }} text-decoration-none justify-content-center"
+                       style="min-width: 4.2rem; {{ dejaNote ? 'outline: 3px solid var(--s2o-blue); outline-offset: 1px;' }}"
+                       title="Chapitre {{ chapitre.numChapitre }}{{ stat ? ' – ' ~ stat.moyenne|number_format(1, ',') ~ '/10 (' ~ stat.votes ~ ' vote' ~ (stat.votes > 1 ? 's') ~ ')' : ' – pas encore noté' }}">
+                        {{ chapitre.numChapitre }}
+                    </a>
+                {% else %}
+                    <p class="s2o-empty w-100 mb-0">Aucun chapitre pour ce manga.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if nbPages > 1 %}
+            <nav class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-4" aria-label="Pages">
+                {% if page > 1 %}
+                    <a class="btn btn-sm btn-outline-light" href="{{ path('app_manga_show', {id: livre.id, page: 1}) }}"><i class="bi bi-chevron-double-left"></i></a>
+                    <a class="btn btn-sm btn-primary" href="{{ path('app_manga_show', {id: livre.id, page: page - 1}) }}"><i class="bi bi-chevron-left"></i> Précédent</a>
+                {% endif %}
+                <span class="px-2" style="color: var(--s2o-text-on-bg);">Page {{ page }} / {{ nbPages }}</span>
+                {% if page < nbPages %}
+                    <a class="btn btn-sm btn-primary" href="{{ path('app_manga_show', {id: livre.id, page: page + 1}) }}">Suivant <i class="bi bi-chevron-right"></i></a>
+                    <a class="btn btn-sm btn-outline-light" href="{{ path('app_manga_show', {id: livre.id, page: nbPages}) }}"><i class="bi bi-chevron-double-right"></i></a>
+                {% endif %}
+            </nav>
+        {% endif %}
+
+        <div class="mt-4"><a href="{{ path('app_manga_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-left"></i> Tous les mangas</a></div>
+    </div>
+{% endblock %}
