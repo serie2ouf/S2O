@@ -19,7 +19,7 @@
                 <div class="col-md-5">
                     <div class="s2o-produit-image">
                         {% if produit.imageProduit %}
-                            <img src="{{ asset('images/goodie/' ~ produit.imageProduit) }}" alt="{{ produit.nomProduit }}">
+                            <img src="{{ asset('images/goodie/' ~ produit.imageProduit) }}" alt="{{ produit.nomProduit }}" onerror="this.replaceWith(Object.assign(document.createElement('i'), {className: 'bi bi-bag'}))">
                         {% else %}
                             <i class="bi bi-bag"></i>
                         {% endif %}

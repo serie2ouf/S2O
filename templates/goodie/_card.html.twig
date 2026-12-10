@@ -5,7 +5,7 @@
             {% if produit.idSerie %}<span class="s2o-badge dark">{{ produit.idSerie.nomSerie }}</span>{% endif %}
             {% if not produit.estEnStock %}<span class="s2o-badge ep">Rupture</span>{% endif %}
             {% if produit.imageProduit %}
-                <img src="{{ asset('images/goodie/' ~ produit.imageProduit) }}" alt="{{ produit.nomProduit }}" loading="lazy">
+                <img src="{{ asset('images/goodie/' ~ produit.imageProduit) }}" alt="{{ produit.nomProduit }}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'), {className: 'bi bi-bag'}))">
             {% else %}
                 <i class="bi bi-bag"></i>
             {% endif %}

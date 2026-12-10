@@ -88,14 +88,25 @@ final class SerieController extends AbstractController
 
         /** @var Profil $profil */
         $profil = $this->getUser();
-        $notation = $noterEpisodesRepository->findOneBy(['idEpisode' => $episode, 'idProfil' => $profil])
-            ?? (new NoterEpisodes())->setIdEpisode($episode)->setIdProfil($profil);
+        $message = \sprintf('Ta note de %d/10 pour l\'épisode %d a été enregistrée.', $note, $episode->getNumEpisode());
+
+        // On repart d'un EntityManager vide : seule la note est enregistrée.
+        // Sans ça, Doctrine ORM 3.7 (objets paresseux de PHP 8.4) pouvait vouloir réécrire la saison
+        // de l'épisode avec des valeurs vides (« Cannot insert the value NULL into column date_saison »).
+        $episodeId = $episode->getId();
+        $profilId = $profil->getId();
+        $em->clear();
+
+        $notation = $noterEpisodesRepository->findOneBy(['idEpisode' => $episodeId, 'idProfil' => $profilId])
+            ?? (new NoterEpisodes())
+                ->setIdEpisode($em->getReference(Episode::class, $episodeId))
+                ->setIdProfil($em->getReference(Profil::class, $profilId));
         $notation->setNote($note);
 
         $em->persist($notation);
         $em->flush();
 
-        $this->addFlash('success', \sprintf('Ta note de %d/10 pour l\'épisode %d a été enregistrée.', $note, $episode->getNumEpisode()));
+        $this->addFlash('success', $message);
 
         return $retour;
     }

@@ -43,6 +43,19 @@ final class MusiqueController extends AbstractController
             'serieActive' => $serie,
             'stats' => $noterMusiquesRepository->statsParMusique($ids),
             'mesNotes' => $user instanceof Profil ? $noterMusiquesRepository->notesDuProfil($user, $ids) : [],
+        ]);
+    }
+
+    /** Page d'une musique : sa note moyenne et le formulaire pour la noter (comme un épisode ou un chapitre). */
+    #[Route('/musique/{id}', name: 'app_musique_show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function show(Musique $musique, NoterMusiquesRepository $noterMusiquesRepository): Response
+    {
+        $user = $this->getUser();
+
+        return $this->render('musique/show.html.twig', [
+            'musique' => $musique,
+            'stat' => $noterMusiquesRepository->statsParMusique([$musique->getId()])[$musique->getId()] ?? null,
+            'maNote' => $user instanceof Profil ? ($noterMusiquesRepository->notesDuProfil($user, [$musique->getId()])[$musique->getId()] ?? null) : null,
             'noteMin' => NoteService::NOTE_MIN,
             'noteMax' => NoteService::NOTE_MAX,
         ]);
@@ -53,10 +66,7 @@ final class MusiqueController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function noter(Musique $musique, Request $request, NoterMusiquesRepository $noterMusiquesRepository, EntityManagerInterface $em): Response
     {
-        $retour = $this->redirectToRoute('app_musique_index', array_filter([
-            'serie' => $request->request->getInt('serie') ?: null,
-            '_fragment' => 'musique-'.$musique->getId(),
-        ]));
+        $retour = $this->redirectToRoute('app_musique_show', ['id' => $musique->getId()]);
 
         if (!$this->isCsrfTokenValid('noter-musique-'.$musique->getId(), $request->request->getString('_token'))) {
             $this->addFlash('danger', 'Formulaire expiré, merci de réessayer.');
@@ -73,14 +83,23 @@ final class MusiqueController extends AbstractController
 
         /** @var Profil $profil */
         $profil = $this->getUser();
-        $notation = $noterMusiquesRepository->findOneBy(['idMusique' => $musique, 'idProfil' => $profil])
-            ?? (new NoterMusiques())->setIdMusique($musique)->setIdProfil($profil);
+        $message = \sprintf('Ta note de %d/10 pour « %s » a été enregistrée.', $note, $musique->getNomMusique());
+
+        // EntityManager vidé : seule la note est enregistrée (voir SerieController::noter).
+        $musiqueId = $musique->getId();
+        $profilId = $profil->getId();
+        $em->clear();
+
+        $notation = $noterMusiquesRepository->findOneBy(['idMusique' => $musiqueId, 'idProfil' => $profilId])
+            ?? (new NoterMusiques())
+                ->setIdMusique($em->getReference(Musique::class, $musiqueId))
+                ->setIdProfil($em->getReference(Profil::class, $profilId));
         $notation->setNote($note);
 
         $em->persist($notation);
         $em->flush();
 
-        $this->addFlash('success', \sprintf('Ta note de %d/10 pour « %s » a été enregistrée.', $note, $musique->getNomMusique()));
+        $this->addFlash('success', $message);
 
         return $retour;
     }

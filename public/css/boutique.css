@@ -83,7 +83,7 @@
 .s2o-qte { width: 5rem; }
 
 /* Profil */
-.s2o-avatar {
+.s2o-profil-avatar {
   display: grid;
   place-items: center;
   background: var(--s2o-red);
@@ -97,3 +97,25 @@
 .s2o-page h2 { font-size: 1.25rem; margin-top: 1.75rem; font-weight: 800; }
 .s2o-page h2:first-child { margin-top: 0; }
 .s2o-page .s2o-a-completer { background: #fff3cd; padding: 0 .25rem; border-radius: .25rem; }
+
+/* Listes classées (goodies de l'accueil, classements) : au survol, le texte doit rester blanc sur le fond rouge.
+   Sans ça, la règle « .s2o-card a:hover » (plus forte) remettait le titre en rouge foncé, donc invisible. */
+.s2o-card a.s2o-rank:not(.btn):hover,
+.s2o-card a.s2o-rank:not(.btn):hover .s2o-rank-title { color: #fff; }
+
+/* Miniature : une icône s'affiche si l'image n'existe pas (voir onerror dans les templates) */
+.s2o-side .s2o-rank-thumb {
+  display: grid;
+  place-items: center;
+  color: var(--s2o-muted);
+  font-size: 1.1rem;
+  background: #fff;
+}
+
+/* Carrousel des goodies : compteur « 3 / 25 » à la place des pastilles quand il y a beaucoup de pages */
+.s2o-carousel-compteur {
+  font-weight: 800;
+  font-size: .9rem;
+  color: var(--s2o-text);
+  white-space: nowrap;
+}

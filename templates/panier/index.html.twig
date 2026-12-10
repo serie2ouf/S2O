@@ -35,7 +35,7 @@
                                             <td class="ps-3" style="width: 4rem;">
                                                 <a href="{{ path('app_goodie_show', {id: produit.id}) }}" class="s2o-thumb">
                                                     {% if produit.imageProduit %}
-                                                        <img src="{{ asset('images/goodie/' ~ produit.imageProduit) }}" alt="" loading="lazy">
+                                                        <img src="{{ asset('images/goodie/' ~ produit.imageProduit) }}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'), {className: 'bi bi-bag'}))">
                                                     {% endif %}
                                                 </a>
                                             </td>
