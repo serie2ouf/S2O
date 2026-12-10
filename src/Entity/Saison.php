@@ -29,7 +29,8 @@ class Saison
      * @var Collection<int, Episode>
      */
     #[ORM\OneToMany(targetEntity: Episode::class, mappedBy: 'idSaison')]
-    #[ORM\OrderBy(['numEpisode' => 'ASC'])]
+    /** Du plus récent au plus ancien ; à date égale (ou sans date), le numéro le plus grand d'abord. */
+    #[ORM\OrderBy(['dateSortie' => 'DESC', 'numEpisode' => 'DESC'])]
     private Collection $episodes;
 
     public function __construct()

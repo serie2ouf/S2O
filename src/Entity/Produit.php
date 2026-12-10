@@ -26,11 +26,28 @@ class Produit
     #[ORM\Column]
     private ?float $prixProduit = null;
 
-    #[ORM\Column(length: 255)]
+    /**
+     * Description complète affichée sur la fiche du goodie (texte long).
+     * 4000 = taille max d'un NVARCHAR « normal » sur SQL Server (garde les accents et caractères japonais).
+     */
+    #[ORM\Column(length: 4000)]
     private ?string $descProduit = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imageProduit = null;
+
+    /** Quantité disponible. 0 = rupture de stock. */
+    #[ORM\Column(options: ['default' => 0])]
+    private int $stock = 0;
+
+    /**
+     * Tailles proposées (ex. ["S", "M", "L", "XL"]) pour les vêtements.
+     * Vide = produit sans taille.
+     *
+     * @var list<string>
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $tailles = null;
 
     public function getId(): ?int
     {
@@ -107,5 +124,46 @@ class Produit
         $this->imageProduit = $imageProduit;
 
         return $this;
+    }
+
+    public function getStock(): int
+    {
+        return $this->stock;
+    }
+
+    public function setStock(int $stock): static
+    {
+        $this->stock = max(0, $stock);
+
+        return $this;
+    }
+
+    public function estEnStock(): bool
+    {
+        return $this->stock > 0;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getTailles(): array
+    {
+        return $this->tailles ?? [];
+    }
+
+    /**
+     * @param list<string>|null $tailles
+     */
+    public function setTailles(?array $tailles): static
+    {
+        $tailles = array_values(array_unique(array_filter(array_map('trim', $tailles ?? []), 'strlen')));
+        $this->tailles = [] === $tailles ? null : $tailles;
+
+        return $this;
+    }
+
+    public function aDesTailles(): bool
+    {
+        return [] !== $this->getTailles();
     }
 }

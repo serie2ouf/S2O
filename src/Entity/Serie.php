@@ -34,7 +34,8 @@ class Serie
      * @var Collection<int, Saison>
      */
     #[ORM\OneToMany(targetEntity: Saison::class, mappedBy: 'idSerie')]
-    #[ORM\OrderBy(['numSaison' => 'ASC'])]
+    /** La saison la plus récente en premier. */
+    #[ORM\OrderBy(['dateSaison' => 'DESC', 'numSaison' => 'DESC'])]
     private Collection $saisons;
 
     /**

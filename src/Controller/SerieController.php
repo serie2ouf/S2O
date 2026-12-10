@@ -17,8 +17,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class SerieController extends AbstractController
 {
-    public const NOTE_MIN = 0;
-    public const NOTE_MAX = 10;
+    public const NOTE_MIN = NoteService::NOTE_MIN;
+    public const NOTE_MAX = NoteService::NOTE_MAX;
 
     /** Toutes les notes d'une série, épisode par épisode, rangées par saison. */
     #[Route('/serie/{id}', name: 'app_serie_show', requirements: ['id' => '\d+'])]
@@ -37,6 +37,24 @@ final class SerieController extends AbstractController
         ]);
     }
 
+    /** Page d'un épisode : sa note moyenne et le formulaire pour le noter. */
+    #[Route('/episode/{id}', name: 'app_episode_show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function episode(Episode $episode, NoteService $noteService, NoterEpisodesRepository $noterEpisodesRepository): Response
+    {
+        $user = $this->getUser();
+        $maNotation = $user instanceof Profil
+            ? $noterEpisodesRepository->findOneBy(['idEpisode' => $episode, 'idProfil' => $user])
+            : null;
+
+        return $this->render('serie/episode.html.twig', [
+            'episode' => $episode,
+            'stat' => $noteService->statsEpisodes([$episode])[$episode->getId()] ?? null,
+            'maNote' => $maNotation?->getNote(),
+            'noteMin' => self::NOTE_MIN,
+            'noteMax' => self::NOTE_MAX,
+        ]);
+    }
+
     /** Enregistre (ou modifie) la note de l'utilisateur connecté pour un épisode. */
     #[Route('/episode/{id}/noter', name: 'app_episode_noter', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
@@ -47,10 +65,13 @@ final class SerieController extends AbstractController
             throw $this->createNotFoundException('Épisode rattaché à aucune série.');
         }
 
-        $retour = $this->redirectToRoute('app_serie_show', [
-            'id' => $saison->getIdSerie()->getId(),
-            '_fragment' => 'saison-'.$saison->getId(),
-        ]);
+        // Retour sur la page d'où vient le formulaire : celle de l'épisode ou celle de la série.
+        $retour = 'episode' === $request->request->getString('_retour')
+            ? $this->redirectToRoute('app_episode_show', ['id' => $episode->getId()])
+            : $this->redirectToRoute('app_serie_show', [
+                'id' => $saison->getIdSerie()->getId(),
+                '_fragment' => 'saison-'.$saison->getId(),
+            ]);
 
         if (!$this->isCsrfTokenValid('noter-episode-'.$episode->getId(), $request->request->getString('_token'))) {
             $this->addFlash('danger', 'Formulaire expiré, merci de réessayer.');
@@ -58,10 +79,8 @@ final class SerieController extends AbstractController
             return $retour;
         }
 
-        $note = filter_var($request->request->get('note'), \FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => self::NOTE_MIN, 'max_range' => self::NOTE_MAX],
-        ]);
-        if (false === $note) {
+        $note = NoteService::validerNote($request->request->get('note'));
+        if (null === $note) {
             $this->addFlash('danger', \sprintf('La note doit être un nombre entier entre %d et %d.', self::NOTE_MIN, self::NOTE_MAX));
 
             return $retour;

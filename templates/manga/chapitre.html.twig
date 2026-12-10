@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
+
+{% block title %}{{ livre ? livre.titre ~ ' – ' }}chapitre {{ chapitre.numChapitre }}{% endblock %}
+
+{% block body %}
+    <div class="container py-4" style="max-width: 900px;">
+        <section class="s2o-hero mb-4">
+            <div class="s2o-hero-cover">
+                {% if image %}<img src="{{ asset(image) }}" alt="">{% else %}<i class="bi bi-book"></i>{% endif %}
+            </div>
+            <div class="flex-grow-1">
+                {% if livre %}
+                    <a href="{{ path('app_manga_show', {id: livre.id, page: pageDuChapitre}) }}" class="s2o-badge dark text-decoration-none mb-2">{{ livre.titre }}</a>
+                {% endif %}
+                <h1 class="s2o-display h2 mb-2">Chapitre {{ chapitre.numChapitre }}{{ chapitre.titreChapitre ? ' – ' ~ chapitre.titreChapitre }}</h1>
+                <p class="mb-0" style="color: var(--s2o-muted-on-bg);">
+                    <i class="bi bi-calendar3"></i>
+                    {{ chapitre.dateSortie ? 'Sorti le ' ~ chapitre.dateSortie|date('d/m/Y') : 'Date inconnue' }} · {{ note.votes(stat) }}
+                </p>
+            </div>
+            <div class="text-center">
+                <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Note moyenne</div>
+                {{ note.badge(stat, 'lg') }}
+            </div>
+        </section>
+
+        <section class="s2o-card p-4" style="transform:none;">
+            <h2 class="h4 mb-3">{{ maNote is null ? 'Noter ce chapitre' : 'Ta note : ' ~ maNote ~ '/10' }}</h2>
+            {% if is_granted('ROLE_USER') %}
+                <form method="post" action="{{ path('app_chapitre_noter', {id: chapitre.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('noter-chapitre-' ~ chapitre.id) }}">
+                    <div class="d-flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Note sur 10">
+                        {% for n in noteMin..noteMax %}
+                            <input type="radio" class="btn-check" name="note" id="note-{{ n }}" value="{{ n }}" {{ maNote is same as(n) ? 'checked' }} required>
+                            <label class="btn btn-outline-dark fw-bold" for="note-{{ n }}" style="min-width: 3rem;">{{ n }}</label>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi {{ maNote is null ? 'bi-star' : 'bi-arrow-repeat' }}"></i>
+                        {{ maNote is null ? 'Valider ma note' : 'Modifier ma note' }}
+                    </button>
+                </form>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-primary">Se connecter pour noter</a>
+            {% endif %}
+        </section>
+
+        {% if livre %}
+            <div class="mt-4 d-flex flex-wrap gap-2">
+                <a href="{{ path('app_manga_show', {id: livre.id, page: pageDuChapitre}) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-left"></i> Chapitres de {{ livre.titre }}</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

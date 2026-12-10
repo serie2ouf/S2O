@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Boutique de goodies – Serie2Ouf{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+            <div>
+                <h1 class="s2o-section-title s2o-display mb-1">Boutique de goodies</h1>
+                <p class="text-muted mb-0">Clique sur un goodie pour voir sa fiche et l'ajouter à ton panier.</p>
+            </div>
+            <a href="{{ path('app_panier_index') }}" class="btn btn-sm btn-primary"><i class="bi bi-bag"></i> Mon panier</a>
+        </div>
+
+        {% if categories is not empty %}
+            <nav class="s2o-filters mb-4" aria-label="Filtrer par catégorie">
+                <a href="{{ path('app_goodie_index') }}" class="{{ categorieActive is null ? 'active' }}">Tout</a>
+                {% for categorie in categories %}
+                    <a href="{{ path('app_goodie_index', {categorie: categorie.id}) }}" class="{{ categorieActive == categorie.id ? 'active' }}">{{ categorie.libCategorie }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+            {% for produit in produits %}
+                <div class="col">
+                    {% include 'goodie/_card.html.twig' with {produit: produit} only %}
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="s2o-card s2o-empty">
+                        <i class="bi bi-bag-x fs-1 d-block mb-2"></i>
+                        Aucun goodie pour le moment.
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+{% import '_partials/note.html.twig' as note %}
+
+{% block title %}{{ episode.titreEpisode }} – Serie2Ouf{% endblock %}
+
+{% block body %}
+    {% set saison = episode.idSaison %}
+    {% set serie = saison.idSerie %}
+
+    <div class="container py-4" style="max-width: 900px;">
+
+        {# ===================== EN-TÊTE ===================== #}
+        <section class="s2o-hero mb-4">
+            <a href="{{ path('app_serie_show', {id: serie.id}) }}" class="s2o-hero-cover">
+                {% if serie.imageSerie %}
+                    <img src="{{ asset('images/anime/' ~ serie.imageSerie) }}" alt="{{ serie.nomSerie }}">
+                {% else %}
+                    <i class="bi bi-image"></i>
+                {% endif %}
+            </a>
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <a href="{{ path('app_serie_show', {id: serie.id}) }}" class="s2o-badge dark text-decoration-none">{{ serie.nomSerie }}</a>
+                    <span class="s2o-badge ep">Saison {{ saison.numSaison }} · Épisode {{ episode.numEpisode }}</span>
+                </div>
+                <h1 class="s2o-display h2 mb-2">{{ episode.titreEpisode }}</h1>
+                <p class="mb-0" style="color: var(--s2o-muted-on-bg);">
+                    <i class="bi bi-calendar3"></i>
+                    {{ episode.dateSortie ? 'Sorti le ' ~ episode.dateSortie|date('d/m/Y') : 'Date de sortie inconnue' }}
+                    · {{ note.votes(stat) }}
+                </p>
+            </div>
+            <div class="text-center">
+                <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Note moyenne</div>
+                {{ note.badge(stat, 'lg') }}
+            </div>
+        </section>
+
+        {# ===================== NOTER ===================== #}
+        <section class="s2o-card p-4" style="transform:none;">
+            <h2 class="h4 mb-3">{{ maNote is null ? 'Noter cet épisode' : 'Ta note : ' ~ maNote ~ '/10' }}</h2>
+
+            {% if is_granted('ROLE_USER') %}
+                <form method="post" action="{{ path('app_episode_noter', {id: episode.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('noter-episode-' ~ episode.id) }}">
+                    <input type="hidden" name="_retour" value="episode">
+
+                    {# Une pastille par note de 0 à 10 #}
+                    <div class="d-flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Note sur 10">
+                        {% for n in noteMin..noteMax %}
+                            <input type="radio" class="btn-check" name="note" id="note-{{ n }}" value="{{ n }}" {{ maNote is same as(n) ? 'checked' }} required>
+                            <label class="btn btn-outline-dark fw-bold" for="note-{{ n }}" style="min-width: 3rem;">{{ n }}</label>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi {{ maNote is null ? 'bi-star' : 'bi-arrow-repeat' }}"></i>
+                        {{ maNote is null ? 'Valider ma note' : 'Modifier ma note' }}
+                    </button>
+                </form>
+            {% else %}
+                <p class="mb-0">
+                    <a href="{{ path('app_login') }}" class="btn btn-primary">Se connecter pour noter</a>
+                </p>
+            {% endif %}
+        </section>
+
+        <div class="mt-4 d-flex flex-wrap gap-2">
+            <a href="{{ path('app_sortie_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-left"></i> Dernières sorties</a>
+            <a href="{{ path('app_serie_show', {id: serie.id, _fragment: 'saison-' ~ saison.id}) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-collection-play"></i> Tous les épisodes de la saison {{ saison.numSaison }}</a>
+        </div>
+    </div>
+{% endblock %}

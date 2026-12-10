@@ -108,7 +108,7 @@
                                             {% set stat = stats.episodes[episode.id] ?? null %}
                                             <tr>
                                                 <td class="ps-3 fw-bold">{{ episode.numEpisode }}</td>
-                                                <td>{{ episode.titreEpisode }}</td>
+                                                <td><a href="{{ path('app_episode_show', {id: episode.id}) }}">{{ episode.titreEpisode }}</a></td>
                                                 <td class="d-none d-md-table-cell s2o-meta">{{ episode.dateSortie ? episode.dateSortie|date('d/m/Y') : '–' }}</td>
                                                 <td>{{ note.badge(stat) }}</td>
                                                 <td class="d-none d-sm-table-cell">{{ note.bar(stat) }}</td>

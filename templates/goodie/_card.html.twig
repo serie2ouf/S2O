@@ -1,0 +1,21 @@
+{# Carte d'un goodie. Variable : produit (Produit) #}
+<a href="{{ path('app_goodie_show', {id: produit.id}) }}" class="s2o-card-link">
+    <article class="s2o-card h-100">
+        <div class="s2o-poster square">
+            {% if produit.idSerie %}<span class="s2o-badge dark">{{ produit.idSerie.nomSerie }}</span>{% endif %}
+            {% if not produit.estEnStock %}<span class="s2o-badge ep">Rupture</span>{% endif %}
+            {% if produit.imageProduit %}
+                <img src="{{ asset('images/goodie/' ~ produit.imageProduit) }}" alt="{{ produit.nomProduit }}" loading="lazy">
+            {% else %}
+                <i class="bi bi-bag"></i>
+            {% endif %}
+        </div>
+        <div class="p-3">
+            <h3 class="s2o-card-title">{{ produit.nomProduit }}</h3>
+            <div class="d-flex justify-content-between align-items-center gap-2">
+                <span class="s2o-prix">{{ produit.prixProduit|number_format(2, ',', ' ') }} €</span>
+                {% if produit.idCategorie %}<span class="s2o-meta">{{ produit.idCategorie.libCategorie }}</span>{% endif %}
+            </div>
+        </div>
+    </article>
+</a>
