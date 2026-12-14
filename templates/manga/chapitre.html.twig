@@ -46,6 +46,10 @@
             {% endif %}
         </section>
 
+        <div class="mt-4">
+            {% include '_partials/commentaires.html.twig' with {commentaires: commentaires, type: 'chapitre', cibleId: chapitre.id} only %}
+        </div>
+
         {% if livre %}
             <div class="mt-4 d-flex flex-wrap gap-2">
                 <a href="{{ path('app_manga_show', {id: livre.id, page: pageDuChapitre}) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-left"></i> Chapitres de {{ livre.titre }}</a>

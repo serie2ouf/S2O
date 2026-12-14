@@ -1,0 +1,24 @@
+{#
+    Bouton cœur pour ajouter / retirer un favori.
+    Paramètres : type ('episode' | 'personnage' | 'musique'), id, avecTexte (facultatif, défaut true).
+#}
+{% set avecTexte = avecTexte ?? true %}
+{% if is_granted('ROLE_USER') %}
+    {% set ids = favoris_ids(type) %}
+    {% set estFavori = id in ids %}
+    {% set max = constant('App\\Entity\\Favori::MAX_PAR_TYPE') %}
+    <form method="post" action="{{ path('app_favori_basculer', {type: type, id: id}) }}" class="d-inline">
+        <input type="hidden" name="_token" value="{{ csrf_token('favori-' ~ type ~ '-' ~ id) }}">
+        <input type="hidden" name="_retour" value="{{ app.request.requestUri }}">
+        <button type="submit"
+                class="btn btn-sm s2o-favori {{ estFavori ? 'actif' }}"
+                title="{{ estFavori ? 'Retirer de mes favoris' : (ids|length >= max ? 'Déjà ' ~ max ~ ' favoris de ce type' : 'Ajouter à mes favoris') }}"
+                aria-pressed="{{ estFavori ? 'true' : 'false' }}">
+            <i class="bi {{ estFavori ? 'bi-heart-fill' : 'bi-heart' }}"></i>
+            {% if avecTexte %}
+                {{ estFavori ? 'Favori' : 'Ajouter aux favoris' }}
+                <span class="s2o-favori-compteur">{{ ids|length }}/{{ max }}</span>
+            {% endif %}
+        </button>
+    </form>
+{% endif %}

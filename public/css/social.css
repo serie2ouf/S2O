@@ -1,0 +1,150 @@
+/* =====================================================================
+   Partie sociale : amis, chat, commentaires, favoris
+   (s'appuie sur les variables de design.css)
+   ===================================================================== */
+
+/* Les lignes « s2o-rank » qui contiennent des boutons (amis, favoris) ne virent pas au rouge au survol */
+div.s2o-rank:hover {
+    background: var(--s2o-steel-3);
+    color: var(--s2o-text);
+}
+div.s2o-rank:hover .s2o-rank-num {
+    background: var(--s2o-ink);
+    color: #fff;
+}
+
+/* Pastille rouge (messages non lus, demandes d'ami) */
+.s2o-pastille {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 .35rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 800;
+    font-style: normal;
+    line-height: 1;
+    color: #fff;
+    background: var(--s2o-red);
+    border: 2px solid #fff;
+}
+.s2o-pastille-avatar {
+    position: absolute;
+    top: -.55rem;
+    right: -.65rem;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    font-size: .65rem;
+}
+
+/* ---------- Favoris ---------- */
+.s2o-favori {
+    border: 2px solid var(--s2o-ink);
+    background: #fff;
+    color: var(--s2o-ink);
+    font-weight: 700;
+}
+.s2o-favori:hover {
+    background: var(--s2o-steel-3);
+    color: var(--s2o-red);
+}
+.s2o-favori.actif,
+.s2o-favori.actif:hover {
+    background: var(--s2o-red);
+    border-color: var(--s2o-red);
+    color: #fff;
+}
+.s2o-favori-compteur {
+    margin-left: .25rem;
+    font-size: .75rem;
+    opacity: .75;
+}
+
+.s2o-personnage {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .3rem .25rem .75rem;
+    border: 2px solid var(--s2o-ink);
+    border-radius: 999px;
+    font-weight: 600;
+    background: #fff;
+}
+.s2o-personnage .s2o-favori {
+    border-radius: 999px;
+    padding: .1rem .45rem;
+    border-width: 0;
+}
+
+/* ---------- Commentaires ---------- */
+.s2o-commentaire {
+    display: flex;
+    gap: .75rem;
+    padding: .75rem 0;
+    border-top: 2px solid var(--s2o-border);
+}
+.s2o-commentaire .s2o-avatar {
+    flex: 0 0 auto;
+}
+.s2o-commentaire-texte {
+    white-space: pre-line;     /* garde les retours à la ligne */
+    overflow-wrap: anywhere;   /* un mot très long ne casse pas la mise en page */
+}
+.min-w-0 {
+    min-width: 0;
+}
+
+/* ---------- Chat ---------- */
+.s2o-chat {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.s2o-chat-fil {
+    height: 60vh;
+    min-height: 320px;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    background: var(--s2o-steel-3);
+}
+.s2o-bulle {
+    max-width: 75%;
+    padding: .5rem .8rem;
+    border-radius: 1rem;
+    border: 2px solid var(--s2o-ink);
+    overflow-wrap: anywhere;
+}
+.s2o-bulle.moi {
+    align-self: flex-end;
+    background: var(--s2o-red);
+    border-color: var(--s2o-red);
+    color: #fff;
+    border-bottom-right-radius: .25rem;
+}
+.s2o-bulle.lui {
+    align-self: flex-start;
+    background: #fff;
+    color: var(--s2o-text);
+    border-bottom-left-radius: .25rem;
+}
+.s2o-bulle-heure {
+    font-size: .7rem;
+    opacity: .7;
+    text-align: right;
+}
+.s2o-chat-saisie {
+    display: flex;
+    gap: .5rem;
+    padding: .75rem;
+    border-top: 2px solid var(--s2o-ink);
+    background: #fff;
+}
+.s2o-chat-saisie .form-control,
+.s2o-chat-saisie .form-control:focus {
+    background: #fff;
+    color: var(--s2o-text);
+}

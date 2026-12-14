@@ -7,6 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
+#[ORM\Index(name: 'IDX_MESSAGE_NON_LUS', columns: ['id_profil_envoyer_id', 'lu'])]
 class Message
 {
     #[ORM\Id]
@@ -27,6 +28,10 @@ class Message
     /** Date ET heure d'envoi (avant : date seule, impossible de trier les messages d'une même journée). */
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTime $dateMessage = null;
+
+    /** Lu par le destinataire ? Sert à la pastille « nouveaux messages » du menu. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $lu = false;
 
     public function getId(): ?int
     {
@@ -77,6 +82,18 @@ class Message
     public function setDateMessage(\DateTime $dateMessage): static
     {
         $this->dateMessage = $dateMessage;
+
+        return $this;
+    }
+
+    public function isLu(): bool
+    {
+        return $this->lu;
+    }
+
+    public function setLu(bool $lu): static
+    {
+        $this->lu = $lu;
 
         return $this;
     }

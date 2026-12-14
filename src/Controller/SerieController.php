@@ -6,6 +6,7 @@ use App\Entity\Episode;
 use App\Entity\NoterEpisodes;
 use App\Entity\Profil;
 use App\Entity\Serie;
+use App\Repository\CommentaireRepository;
 use App\Repository\NoterEpisodesRepository;
 use App\Service\NoteService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,9 +23,10 @@ final class SerieController extends AbstractController
 
     /** Toutes les notes d'une série, épisode par épisode, rangées par saison. */
     #[Route('/serie/{id}', name: 'app_serie_show', requirements: ['id' => '\d+'])]
-    public function show(Serie $serie, NoteService $noteService, NoterEpisodesRepository $noterEpisodesRepository): Response
+    public function show(Serie $serie, NoteService $noteService, NoterEpisodesRepository $noterEpisodesRepository, CommentaireRepository $commentaireRepository): Response
     {
         $user = $this->getUser();
+        $saisonsIds = array_map(static fn ($saison) => $saison->getId(), $serie->getSaisons()->toArray());
 
         return $this->render('serie/show.html.twig', [
             'serie' => $serie,
@@ -32,6 +34,7 @@ final class SerieController extends AbstractController
             'mesNotes' => $user instanceof Profil
                 ? $noterEpisodesRepository->notesDuProfilPourSerie($user, $serie->getId())
                 : [],
+            'commentairesSaisons' => $commentaireRepository->pourPlusieurs('saison', $saisonsIds),
             'noteMin' => self::NOTE_MIN,
             'noteMax' => self::NOTE_MAX,
         ]);
@@ -39,7 +42,7 @@ final class SerieController extends AbstractController
 
     /** Page d'un épisode : sa note moyenne et le formulaire pour le noter. */
     #[Route('/episode/{id}', name: 'app_episode_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function episode(Episode $episode, NoteService $noteService, NoterEpisodesRepository $noterEpisodesRepository): Response
+    public function episode(Episode $episode, NoteService $noteService, NoterEpisodesRepository $noterEpisodesRepository, CommentaireRepository $commentaireRepository): Response
     {
         $user = $this->getUser();
         $maNotation = $user instanceof Profil
@@ -50,6 +53,7 @@ final class SerieController extends AbstractController
             'episode' => $episode,
             'stat' => $noteService->statsEpisodes([$episode])[$episode->getId()] ?? null,
             'maNote' => $maNotation?->getNote(),
+            'commentaires' => $commentaireRepository->pour('episode', $episode->getId()),
             'noteMin' => self::NOTE_MIN,
             'noteMax' => self::NOTE_MAX,
         ]);

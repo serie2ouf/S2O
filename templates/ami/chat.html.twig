@@ -1,0 +1,113 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chat avec {{ ami.nomUtilisateur }} – Serie2Ouf{% endblock %}
+
+{% block body %}
+    <div class="container py-4" style="max-width: 800px;">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <a href="{{ path('app_amis_index') }}" class="btn btn-sm btn-outline-light" title="Retour à mes amis"><i class="bi bi-arrow-left"></i></a>
+            <span class="s2o-avatar">{{ ami.nomUtilisateur|first|upper }}</span>
+            <h1 class="s2o-display h3 m-0">{{ ami.nomUtilisateur }}</h1>
+        </div>
+
+        <section class="s2o-card s2o-chat" style="transform:none;">
+            <div id="chat-fil" class="s2o-chat-fil" aria-live="polite"
+                 data-url-nouveaux="{{ path('app_chat_nouveaux', {id: ami.id}) }}"
+                 data-dernier="{{ messages is empty ? 0 : (messages|last).id }}">
+                {% for message in messages %}
+                    {% set moi = message.idProfil and message.idProfil.id == app.user.id %}
+                    <div class="s2o-bulle {{ moi ? 'moi' : 'lui' }}" data-id="{{ message.id }}">
+                        <div class="s2o-bulle-texte">{{ message.contenuMessage }}</div>
+                        <div class="s2o-bulle-heure">{{ message.dateMessage|date('d/m H:i') }}</div>
+                    </div>
+                {% else %}
+                    <p class="s2o-meta text-center my-4" id="chat-vide">Aucun message. Dis bonjour à {{ ami.nomUtilisateur }} !</p>
+                {% endfor %}
+                <span id="bas"></span>
+            </div>
+
+            <form id="chat-form" method="post" action="{{ path('app_chat_envoyer', {id: ami.id}) }}" class="s2o-chat-saisie">
+                <input type="hidden" name="_token" value="{{ csrf_token('chat-' ~ ami.id) }}">
+                <label for="chat-contenu" class="visually-hidden">Message</label>
+                <input type="text" id="chat-contenu" name="contenu" class="form-control" maxlength="{{ longueurMax }}"
+                       placeholder="Écris un message…" autocomplete="off" required autofocus>
+                <button type="submit" class="btn btn-primary" title="Envoyer"><i class="bi bi-send-fill"></i></button>
+            </form>
+            <div id="chat-erreur" class="text-danger small px-3 pb-2" role="alert"></div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Chat interactif : envoi sans recharger la page + nouveaux messages toutes les 3 secondes.
+        document.addEventListener('DOMContentLoaded', () => {
+            const fil = document.getElementById('chat-fil');
+            const form = document.getElementById('chat-form');
+            const champ = document.getElementById('chat-contenu');
+            const erreur = document.getElementById('chat-erreur');
+            const bas = document.getElementById('bas');
+            let dernier = parseInt(fil.dataset.dernier, 10) || 0;
+            let enCours = false;
+
+            const descendre = () => { fil.scrollTop = fil.scrollHeight; };
+
+            // textContent (et pas innerHTML) : un message ne peut jamais injecter de HTML.
+            const ajouter = (messages) => {
+                messages.forEach((m) => {
+                    if (m.id <= dernier || fil.querySelector('[data-id="' + m.id + '"]')) return;
+                    document.getElementById('chat-vide')?.remove();
+                    const bulle = document.createElement('div');
+                    bulle.className = 's2o-bulle ' + (m.moi ? 'moi' : 'lui');
+                    bulle.dataset.id = m.id;
+                    const texte = document.createElement('div');
+                    texte.className = 's2o-bulle-texte';
+                    texte.textContent = m.contenu;
+                    const heure = document.createElement('div');
+                    heure.className = 's2o-bulle-heure';
+                    heure.textContent = m.heure;
+                    bulle.append(texte, heure);
+                    fil.insertBefore(bulle, bas);
+                    dernier = Math.max(dernier, m.id);
+                });
+                if (messages.length) descendre();
+            };
+
+            const rafraichir = async () => {
+                if (enCours || document.hidden) return;
+                enCours = true;
+                try {
+                    const rep = await fetch(fil.dataset.urlNouveaux + '?apres=' + dernier, { headers: { Accept: 'application/json' } });
+                    if (rep.ok) ajouter((await rep.json()).messages);
+                } catch (e) { /* réseau coupé : on réessaiera au prochain tour */ }
+                enCours = false;
+            };
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!champ.value.trim()) return;
+                erreur.textContent = '';
+                const donnees = new FormData(form);
+                champ.value = '';
+                try {
+                    const rep = await fetch(form.action, { method: 'POST', body: donnees, headers: { Accept: 'application/json' } });
+                    const json = await rep.json();
+                    if (!rep.ok) {
+                        erreur.textContent = json.erreur || 'Erreur, réessaie.';
+                        champ.value = donnees.get('contenu');
+                        return;
+                    }
+                    ajouter(json.messages);
+                } catch (e) {
+                    erreur.textContent = 'Connexion perdue, message non envoyé.';
+                    champ.value = donnees.get('contenu');
+                }
+                champ.focus();
+            });
+
+            descendre();
+            setInterval(rafraichir, 3000);
+        });
+    </script>
+{% endblock %}

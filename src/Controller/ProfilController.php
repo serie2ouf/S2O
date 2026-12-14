@@ -4,7 +4,10 @@ namespace App\Controller;
 
 use App\Entity\NoterEpisodes;
 use App\Entity\Profil;
+use App\Entity\Favori;
+use App\Repository\AmitieRepository;
 use App\Repository\CommandeRepository;
+use App\Repository\FavoriRepository;
 use App\Repository\NoterChapitresRepository;
 use App\Repository\NoterEpisodesRepository;
 use App\Repository\NoterMusiquesRepository;
@@ -30,6 +33,8 @@ final class ProfilController extends AbstractController
         NoterChapitresRepository $noterChapitresRepository,
         NoterMusiquesRepository $noterMusiquesRepository,
         CommandeRepository $commandeRepository,
+        FavoriRepository $favoriRepository,
+        AmitieRepository $amitieRepository,
     ): Response {
         /** @var Profil $profil */
         $profil = $this->getUser();
@@ -53,6 +58,11 @@ final class ProfilController extends AbstractController
             'nbNotesMusiques' => $noterMusiquesRepository->count(['idProfil' => $profil]),
             'dernieresNotes' => $dernieresNotes,
             'commandes' => \array_slice($commandeRepository->findDuProfil($profil), 0, 5),
+            'favoris' => $favoriRepository->duProfil($profil->getId()),
+            'favorisMax' => Favori::MAX_PAR_TYPE,
+            'favorisLibelles' => Favori::LIBELLES,
+            'nbAmis' => \count($amitieRepository->acceptees($profil->getId())),
+            'nbDemandesRecues' => $amitieRepository->nbDemandesRecues($profil->getId()),
             'nomMin' => self::NOM_MIN,
             'nomMax' => self::NOM_MAX,
         ]);

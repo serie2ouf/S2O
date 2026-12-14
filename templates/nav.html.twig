@@ -15,6 +15,7 @@
     {route: 'app_goodie_index',     icon: 'bi-bag',                 label: 'Boutique'},
 ] %}
 {% set nbPanier = panier_nombre() %}
+{% set nbNotifs = amis_notifications() %}
 
 <header class="s2o-header">
     <div class="container">
@@ -71,13 +72,22 @@
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"
                             >
-                                <span class="s2o-avatar">{{ displayName|first|upper }}</span>
+                                <span class="s2o-avatar position-relative">
+                                    {{ displayName|first|upper }}
+                                    {% if nbNotifs > 0 %}<span class="s2o-pastille s2o-pastille-avatar" aria-label="{{ nbNotifs }} notification(s)">{{ nbNotifs > 9 ? '9+' : nbNotifs }}</span>{% endif %}
+                                </span>
                                 <span class="s2o-user-name">{{ displayName }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-lg-end s2o-dropdown">
                                 <li>
                                     <a class="dropdown-item" href="{{ path('app_profil_index') }}">
                                         <i class="bi bi-person-fill"></i> Mon profil
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ path('app_amis_index') }}">
+                                        <i class="bi bi-people-fill"></i> Mes amis
+                                        {% if nbNotifs > 0 %}<span class="s2o-pastille ms-1">{{ nbNotifs }}</span>{% endif %}
                                     </a>
                                 </li>
                                 <li>

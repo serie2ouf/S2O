@@ -29,6 +29,7 @@
                     {{ episode.dateSortie ? 'Sorti le ' ~ episode.dateSortie|date('d/m/Y') : 'Date de sortie inconnue' }}
                     · {{ note.votes(stat) }}
                 </p>
+                <div class="mt-2">{% include '_partials/favori_bouton.html.twig' with {type: 'episode', id: episode.id} only %}</div>
             </div>
             <div class="text-center">
                 <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Note moyenne</div>
@@ -64,6 +65,10 @@
                 </p>
             {% endif %}
         </section>
+
+        <div class="mt-4">
+            {% include '_partials/commentaires.html.twig' with {commentaires: commentaires, type: 'episode', cibleId: episode.id} only %}
+        </div>
 
         <div class="mt-4 d-flex flex-wrap gap-2">
             <a href="{{ path('app_sortie_index') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-left"></i> Dernières sorties</a>

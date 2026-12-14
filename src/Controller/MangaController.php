@@ -7,6 +7,7 @@ use App\Entity\Livre;
 use App\Entity\NoterChapitres;
 use App\Entity\Profil;
 use App\Repository\ChapitreRepository;
+use App\Repository\CommentaireRepository;
 use App\Repository\LivreRepository;
 use App\Repository\NoterChapitresRepository;
 use App\Service\MangaImageService;
@@ -68,7 +69,7 @@ final class MangaController extends AbstractController
 
     /** Page d'un chapitre : sa note moyenne et le formulaire pour le noter. */
     #[Route('/chapitre/{id}', name: 'app_chapitre_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function chapitre(Chapitre $chapitre, NoteService $noteService, NoterChapitresRepository $noterChapitresRepository, ChapitreRepository $chapitreRepository, MangaImageService $mangaImages): Response
+    public function chapitre(Chapitre $chapitre, NoteService $noteService, NoterChapitresRepository $noterChapitresRepository, ChapitreRepository $chapitreRepository, MangaImageService $mangaImages, CommentaireRepository $commentaireRepository): Response
     {
         $user = $this->getUser();
         $maNotation = $user instanceof Profil
@@ -87,6 +88,7 @@ final class MangaController extends AbstractController
             'maNote' => $maNotation?->getNote(),
             'image' => $livre ? $mangaImages->image($livre) : null,
             'pageDuChapitre' => $pageDuChapitre,
+            'commentaires' => $commentaireRepository->pour('chapitre', $chapitre->getId()),
             'noteMin' => SerieController::NOTE_MIN,
             'noteMax' => SerieController::NOTE_MAX,
         ]);

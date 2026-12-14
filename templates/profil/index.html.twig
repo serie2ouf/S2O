@@ -15,6 +15,10 @@
                 <h1 class="s2o-display mb-1">{{ nom }}</h1>
                 <p class="mb-0" style="color: var(--s2o-muted-on-bg);"><i class="bi bi-envelope"></i> {{ profil.email }}</p>
             </div>
+            <a href="{{ path('app_amis_index') }}" class="btn btn-primary">
+                <i class="bi bi-people-fill"></i> {{ nbAmis }} ami{{ nbAmis > 1 ? 's' }}
+                {% if nbDemandesRecues > 0 %}<span class="s2o-pastille ms-1" title="Demandes reçues">{{ nbDemandesRecues }}</span>{% endif %}
+            </a>
         </section>
 
         {# ---------- Chiffres ---------- #}
@@ -30,6 +34,54 @@
                         <i class="bi {{ chiffre.icone }} fs-4"></i>
                         <div class="s2o-display fs-2">{{ chiffre.valeur }}</div>
                         <div class="s2o-meta">{{ chiffre.libelle }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {# ---------- Mes favoris (3 max par type) ---------- #}
+        <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+            {% for type, liste in favoris %}
+                <div class="col">
+                    <div class="s2o-card h-100" style="transform:none;">
+                        <div class="s2o-side-header">
+                            <i class="bi bi-heart-fill me-1"></i> Favoris : {{ favorisLibelles[type] }}
+                            <span class="float-end">{{ liste|length }}/{{ favorisMax }}</span>
+                        </div>
+                        {% for favori in liste %}
+                            <div class="s2o-rank">
+                                <span class="s2o-rank-num">{{ loop.index }}</span>
+                                {% if type == 'episode' %}
+                                    {% set e = favori.episode %}
+                                    <a href="{{ path('app_episode_show', {id: e.id}) }}" class="s2o-rank-title text-decoration-none">
+                                        {{ e.idSaison.idSerie.nomSerie }}
+                                        <span class="d-block small fw-normal">S{{ e.idSaison.numSaison }} · Ép. {{ e.numEpisode }} – {{ e.titreEpisode }}</span>
+                                    </a>
+                                {% elseif type == 'personnage' %}
+                                    {% set p = favori.personnage %}
+                                    {% if p.idSerie %}
+                                        <a href="{{ path('app_serie_show', {id: p.idSerie.id, _fragment: 'personnages'}) }}" class="s2o-rank-title text-decoration-none">
+                                            {{ p.nomPersonnage }}
+                                            <span class="d-block small fw-normal">{{ p.idSerie.nomSerie }}</span>
+                                        </a>
+                                    {% else %}
+                                        <span class="s2o-rank-title">{{ p.nomPersonnage }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    {% set m = favori.musique %}
+                                    <a href="{{ path('app_musique_show', {id: m.id}) }}" class="s2o-rank-title text-decoration-none">
+                                        {{ m.nomMusique }}
+                                        <span class="d-block small fw-normal">{{ m.idSerie ? m.idSerie.nomSerie : m.compositeurMusique }}</span>
+                                    </a>
+                                {% endif %}
+                                {% include '_partials/favori_bouton.html.twig' with {type: type, id: attribute(favori, type).id, avecTexte: false} only %}
+                            </div>
+                        {% else %}
+                            <div class="s2o-empty small">
+                                Aucun favori. Clique sur <i class="bi bi-heart"></i> sur
+                                {{ type == 'episode' ? 'la page d\'un épisode' : (type == 'personnage' ? 'la page d\'une série' : 'la page d\'une musique') }}.
+                            </div>
+                        {% endfor %}
                     </div>
                 </div>
             {% endfor %}

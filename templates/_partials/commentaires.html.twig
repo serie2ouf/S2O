@@ -1,0 +1,54 @@
+{#
+    Bloc commentaires d'un épisode, d'un chapitre ou d'une saison.
+    Paramètres : commentaires (liste), type ('episode' | 'chapitre' | 'saison'), cibleId, titre (facultatif).
+#}
+{% set longueurMax = constant('App\\Entity\\Commentaire::LONGUEUR_MAX') %}
+{% set longueurMin = constant('App\\Entity\\Commentaire::LONGUEUR_MIN') %}
+
+<section class="s2o-card s2o-commentaires" style="transform:none;" {% if type != 'saison' %}id="commentaires"{% endif %}>
+    <div class="s2o-side-header">
+        <i class="bi bi-chat-left-text me-1"></i>
+        {{ titre ?? 'Commentaires' }} ({{ commentaires|length }})
+    </div>
+
+    <div class="p-3">
+        {% if is_granted('ROLE_USER') %}
+            <form method="post" action="{{ path('app_commentaire_ajouter', {type: type, id: cibleId}) }}" class="mb-3">
+                <input type="hidden" name="_token" value="{{ csrf_token('commentaire-' ~ type ~ '-' ~ cibleId) }}">
+                <label for="commentaire-{{ type }}-{{ cibleId }}" class="visually-hidden">Ton commentaire</label>
+                <textarea id="commentaire-{{ type }}-{{ cibleId }}" name="contenu" class="form-control mb-2" rows="2"
+                          minlength="{{ longueurMin }}" maxlength="{{ longueurMax }}" required
+                          placeholder="Ton avis… (pas de spoil sans prévenir !)"></textarea>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="form-text m-0">{{ longueurMax }} caractères max.</span>
+                    <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-send"></i> Publier</button>
+                </div>
+            </form>
+        {% else %}
+            <p class="mb-3"><a href="{{ path('app_login') }}" class="btn btn-sm btn-primary">Se connecter pour commenter</a></p>
+        {% endif %}
+
+        {% for commentaire in commentaires %}
+            {% set auteur = commentaire.auteur %}
+            <article class="s2o-commentaire">
+                <span class="s2o-avatar">{{ auteur.nomUtilisateur|first|upper }}</span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <strong>{{ auteur.nomUtilisateur }}</strong>
+                        <span class="s2o-meta small">{{ commentaire.dateCommentaire|date('d/m/Y à H:i') }}</span>
+                        {% if app.user and (app.user.id == auteur.id or is_granted('ROLE_ADMIN')) %}
+                            <form method="post" action="{{ path('app_commentaire_supprimer', {id: commentaire.id}) }}" class="ms-auto"
+                                  onsubmit="return confirm('Supprimer ce commentaire ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('commentaire-supprimer-' ~ commentaire.id) }}">
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Supprimer"><i class="bi bi-trash"></i></button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    <p class="mb-0 s2o-commentaire-texte">{{ commentaire.contenu }}</p>
+                </div>
+            </article>
+        {% else %}
+            <p class="s2o-meta mb-0">Aucun commentaire pour l'instant. Lance la discussion !</p>
+        {% endfor %}
+    </div>
+</section>

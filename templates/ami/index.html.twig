@@ -1,0 +1,131 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes amis – Serie2Ouf{% endblock %}
+
+{# Petit formulaire POST réutilisé pour chaque action (accepter, refuser, ajouter…) #}
+{% macro action(route, params, jeton, libelle, icone, classe, recherche) %}
+    <form method="post" action="{{ path(route, params) }}" class="d-inline">
+        <input type="hidden" name="_token" value="{{ csrf_token(jeton) }}">
+        <input type="hidden" name="_q" value="{{ recherche }}">
+        <button type="submit" class="btn btn-sm {{ classe }}"><i class="bi {{ icone }}"></i> {{ libelle }}</button>
+    </form>
+{% endmacro %}
+
+{% block body %}
+    {% import _self as ui %}
+
+    <div class="container py-4">
+        <section class="s2o-hero mb-4">
+            <div class="s2o-hero-cover s2o-profil-avatar"><i class="bi bi-people-fill"></i></div>
+            <div class="flex-grow-1">
+                <h1 class="s2o-display mb-1">Mes amis</h1>
+                <p class="mb-0" style="color: var(--s2o-muted-on-bg);">
+                    {{ amis|length }} ami{{ amis|length > 1 ? 's' }}
+                    {% if demandesRecues|length %} · {{ demandesRecues|length }} demande{{ demandesRecues|length > 1 ? 's' }} en attente{% endif %}
+                </p>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            {# ---------- Liste des amis ---------- #}
+            <section class="col-lg-7">
+                <div class="s2o-card" style="transform:none;">
+                    <div class="s2o-side-header"><i class="bi bi-chat-dots me-1"></i> Discussions</div>
+                    {% for ligne in amis %}
+                        {% set ami = ligne.profil %}
+                        <div class="s2o-rank">
+                            <span class="s2o-avatar">{{ ami.nomUtilisateur|first|upper }}</span>
+                            <a href="{{ path('app_chat_show', {id: ami.id}) }}" class="s2o-rank-title text-decoration-none">
+                                {{ ami.nomUtilisateur }}
+                                <span class="d-block small fw-normal">
+                                    {{ ligne.dernier ? 'Dernier message le ' ~ ligne.dernier|date('d/m/Y à H:i') : 'Aucun message pour l\'instant' }}
+                                </span>
+                            </a>
+                            {% if ligne.nonLus > 0 %}
+                                <span class="s2o-pastille" title="Messages non lus">{{ ligne.nonLus }}</span>
+                            {% endif %}
+                            <a href="{{ path('app_chat_show', {id: ami.id}) }}" class="btn btn-sm btn-primary"><i class="bi bi-chat"></i> Chat</a>
+                            <form method="post" action="{{ path('app_amis_supprimer', {id: ligne.amitie.id}) }}" class="d-inline"
+                                  onsubmit="return confirm('Retirer {{ ami.nomUtilisateur|e('js') }} de tes amis ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('amis-amitie-' ~ ligne.amitie.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Retirer des amis"><i class="bi bi-person-dash"></i></button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="s2o-empty">
+                            Tu n'as pas encore d'ami. Cherche un pseudo à droite pour envoyer une demande !
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <aside class="col-lg-5">
+                {# ---------- Recherche ---------- #}
+                <div class="s2o-card mb-4" style="transform:none;">
+                    <div class="s2o-side-header"><i class="bi bi-search me-1"></i> Trouver un ami</div>
+                    <form method="get" action="{{ path('app_amis_index') }}" class="p-3 d-flex gap-2">
+                        <label for="q" class="visually-hidden">Pseudo</label>
+                        <input type="search" id="q" name="q" value="{{ recherche }}" class="form-control"
+                               placeholder="Pseudo…" minlength="{{ rechercheMin }}" required>
+                        <button type="submit" class="btn btn-primary">Chercher</button>
+                    </form>
+                    {% if recherche|length >= rechercheMin %}
+                        {% for profil in resultats %}
+                            {% set etat = etats[profil.id] ?? null %}
+                            <div class="s2o-rank">
+                                <span class="s2o-avatar">{{ profil.nomUtilisateur|first|upper }}</span>
+                                <span class="s2o-rank-title">{{ profil.nomUtilisateur }}</span>
+                                {% if etat == 'ami' %}
+                                    <a href="{{ path('app_chat_show', {id: profil.id}) }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-chat"></i> Déjà ami</a>
+                                {% elseif etat == 'envoyee' %}
+                                    <span class="s2o-meta small">Demande envoyée</span>
+                                {% elseif etat == 'recue' %}
+                                    {{ ui.action('app_amis_demander', {id: profil.id}, 'amis-demander-' ~ profil.id, 'Accepter', 'bi-check-lg', 'btn-success', recherche) }}
+                                {% else %}
+                                    {{ ui.action('app_amis_demander', {id: profil.id}, 'amis-demander-' ~ profil.id, 'Ajouter', 'bi-person-plus', 'btn-primary', recherche) }}
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="s2o-empty small">Aucun profil trouvé pour « {{ recherche }} ».</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                {# ---------- Demandes reçues ---------- #}
+                <div class="s2o-card mb-4" style="transform:none;">
+                    <div class="s2o-side-header"><i class="bi bi-inbox me-1"></i> Demandes reçues</div>
+                    {% for demande in demandesRecues %}
+                        <div class="s2o-rank">
+                            <span class="s2o-avatar">{{ demande.demandeur.nomUtilisateur|first|upper }}</span>
+                            <span class="s2o-rank-title">
+                                {{ demande.demandeur.nomUtilisateur }}
+                                <span class="d-block small fw-normal">le {{ demande.dateDemande|date('d/m/Y') }}</span>
+                            </span>
+                            {{ ui.action('app_amis_accepter', {id: demande.id}, 'amis-amitie-' ~ demande.id, 'Accepter', 'bi-check-lg', 'btn-success', '') }}
+                            {{ ui.action('app_amis_supprimer', {id: demande.id}, 'amis-amitie-' ~ demande.id, '', 'bi-x-lg', 'btn-outline-danger', '') }}
+                        </div>
+                    {% else %}
+                        <div class="s2o-empty small">Aucune demande en attente.</div>
+                    {% endfor %}
+                </div>
+
+                {# ---------- Demandes envoyées ---------- #}
+                {% if demandesEnvoyees is not empty %}
+                    <div class="s2o-card" style="transform:none;">
+                        <div class="s2o-side-header"><i class="bi bi-send me-1"></i> Demandes envoyées</div>
+                        {% for demande in demandesEnvoyees %}
+                            <div class="s2o-rank">
+                                <span class="s2o-avatar">{{ demande.receveur.nomUtilisateur|first|upper }}</span>
+                                <span class="s2o-rank-title">
+                                    {{ demande.receveur.nomUtilisateur }}
+                                    <span class="d-block small fw-normal">en attente depuis le {{ demande.dateDemande|date('d/m/Y') }}</span>
+                                </span>
+                                {{ ui.action('app_amis_supprimer', {id: demande.id}, 'amis-amitie-' ~ demande.id, 'Annuler', 'bi-x-lg', 'btn-outline-dark', '') }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+{% endblock %}

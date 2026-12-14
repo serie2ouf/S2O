@@ -25,6 +25,7 @@
                     {% if musique.anneeSortie %} · {{ musique.anneeSortie|date('Y') }}{% endif %}
                     · {{ note.votes(stat) }}
                 </p>
+                <div class="mt-2">{% include '_partials/favori_bouton.html.twig' with {type: 'musique', id: musique.id} only %}</div>
             </div>
             <div class="text-center">
                 <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Note moyenne</div>
