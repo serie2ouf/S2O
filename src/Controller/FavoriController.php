@@ -10,11 +10,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/** Bouton cœur : ajoute ou retire un épisode, un personnage ou une musique des favoris (3 max par type). */
+/** Bouton cœur : ajoute ou retire une série, saison, un épisode, chapitre, personnage ou une musique des favoris (3 max par type). */
 #[IsGranted('ROLE_USER')]
 final class FavoriController extends AbstractController
 {
-    #[Route('/favori/{type}/{id}', name: 'app_favori_basculer', requirements: ['type' => 'episode|personnage|musique', 'id' => '\d+'], methods: ['POST'])]
+    #[Route('/favori/{type}/{id}', name: 'app_favori_basculer', requirements: ['type' => 'serie|saison|episode|chapitre|personnage|musique', 'id' => '\d+'], methods: ['POST'])]
     public function basculer(string $type, int $id, Request $request, FavoriService $favoriService): Response
     {
         if (!$this->isCsrfTokenValid('favori-'.$type.'-'.$id, $request->request->getString('_token'))) {

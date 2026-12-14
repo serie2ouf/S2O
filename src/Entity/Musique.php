@@ -33,6 +33,10 @@ class Musique
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $anneeSortie = null;
 
+    /** Lien direct vers la vidéo YouTube (facultatif : sinon le site renvoie vers une recherche YouTube). */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $lienYoutube = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -109,5 +113,34 @@ class Musique
         $this->anneeSortie = $anneeSortie;
 
         return $this;
+    }
+
+    public function getLienYoutube(): ?string
+    {
+        return $this->lienYoutube;
+    }
+
+    public function setLienYoutube(?string $lienYoutube): static
+    {
+        $this->lienYoutube = $lienYoutube;
+
+        return $this;
+    }
+
+    /** Le lien YouTube enregistré s'il est valide, sinon une recherche YouTube « titre + compositeur + série ». */
+    public function getUrlYoutube(): string
+    {
+        if (null !== $this->lienYoutube && preg_match('#^https://(www\.|music\.)?(youtube\.com|youtu\.be)/#i', $this->lienYoutube)) {
+            return $this->lienYoutube;
+        }
+
+        $recherche = trim(\sprintf('%s %s %s', $this->nomMusique, $this->compositeurMusique, $this->idSerie?->getNomSerie() ?? ''));
+
+        return 'https://www.youtube.com/results?search_query='.rawurlencode($recherche);
+    }
+
+    public function aUnLienYoutube(): bool
+    {
+        return $this->getUrlYoutube() === $this->lienYoutube;
     }
 }

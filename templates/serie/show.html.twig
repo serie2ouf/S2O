@@ -34,6 +34,7 @@
                         · {{ note.votes(stats.serie) }}
                     {% endif %}
                 </p>
+                <div class="mt-2">{% include '_partials/favori_bouton.html.twig' with {type: 'serie', id: serie.id} only %}</div>
             </div>
             <div class="text-center">
                 <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Moyenne globale</div>
@@ -84,6 +85,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
+                                    {% include '_partials/favori_bouton.html.twig' with {type: 'saison', id: saison.id, avecTexte: false} only %}
                                     <span class="s2o-meta">Moyenne de la saison</span>
                                     {{ note.badge(statSaison, 'lg') }}
                                 </div>
@@ -161,10 +163,7 @@
                 <div class="s2o-side-header"><i class="bi bi-people me-1"></i> Personnages ({{ serie.personnages|length }})</div>
                 <div class="d-flex flex-wrap gap-2 p-3">
                     {% for personnage in serie.personnages %}
-                        <span class="s2o-personnage">
-                            {{ personnage.nomPersonnage }}
-                            {% include '_partials/favori_bouton.html.twig' with {type: 'personnage', id: personnage.id, avecTexte: false} only %}
-                        </span>
+                        {% include '_partials/favori_bouton.html.twig' with {type: 'personnage', id: personnage.id, libelle: personnage.nomPersonnage} only %}
                     {% endfor %}
                 </div>
             </section>

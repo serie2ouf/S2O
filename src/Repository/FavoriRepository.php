@@ -24,7 +24,7 @@ class FavoriRepository extends ServiceEntityRepository
     public function idsParType(int $profilId): array
     {
         $lignes = $this->createQueryBuilder('f')
-            ->select('IDENTITY(f.episode) AS episode', 'IDENTITY(f.personnage) AS personnage', 'IDENTITY(f.musique) AS musique')
+            ->select(...array_map(static fn (string $type) => "IDENTITY(f.$type) AS $type", array_keys(Favori::TYPES)))
             ->andWhere('IDENTITY(f.profil) = :profil')
             ->setParameter('profil', $profilId)
             ->getQuery()
@@ -50,7 +50,12 @@ class FavoriRepository extends ServiceEntityRepository
     public function duProfil(int $profilId): array
     {
         $favoris = $this->createQueryBuilder('f')
-            ->addSelect('e', 'sa', 'se', 'p', 'ps', 'm', 'ms')
+            ->addSelect('sr', 'sn', 'sns', 'e', 'sa', 'se', 'c', 'cl', 'p', 'ps', 'm', 'ms')
+            ->leftJoin('f.serie', 'sr')
+            ->leftJoin('f.saison', 'sn')
+            ->leftJoin('sn.idSerie', 'sns')
+            ->leftJoin('f.chapitre', 'c')
+            ->leftJoin('c.idLivre', 'cl')
             ->leftJoin('f.episode', 'e')
             ->leftJoin('e.idSaison', 'sa')
             ->leftJoin('sa.idSerie', 'se')
@@ -66,12 +71,7 @@ class FavoriRepository extends ServiceEntityRepository
 
         $parType = array_fill_keys(array_keys(Favori::TYPES), []);
         foreach ($favoris as $favori) {
-            $type = match (true) {
-                null !== $favori->getEpisode() => 'episode',
-                null !== $favori->getPersonnage() => 'personnage',
-                default => 'musique',
-            };
-            $parType[$type][] = $favori;
+            $parType[$favori->getType()][] = $favori;
         }
 
         return $parType;

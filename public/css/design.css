@@ -231,8 +231,11 @@ label,
    BANDEAU (header) — noir + petits symboles rouges
    ========================================================= */
 .s2o-header {
-  position: sticky;
+  /* Fixe en haut de l'écran : base.html.twig ajoute au body une marge égale à sa hauteur */
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 1030;
   margin: 0;
   background-color: var(--s2o-ink);

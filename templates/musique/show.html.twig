@@ -21,11 +21,16 @@
                 <h1 class="s2o-display h2 mb-2">{{ musique.nomMusique }}</h1>
                 <p class="mb-0" style="color: var(--s2o-muted-on-bg);">
                     <i class="bi bi-person"></i> {{ musique.compositeurMusique }}
-                    {% if musique.dureeFormatee %} · <i class="bi bi-clock"></i> {{ musique.dureeFormatee }}{% endif %}
+                    · <i class="bi bi-clock"></i> {{ musique.dureeFormatee ?? 'durée inconnue' }}
                     {% if musique.anneeSortie %} · {{ musique.anneeSortie|date('Y') }}{% endif %}
                     · {{ note.votes(stat) }}
                 </p>
-                <div class="mt-2">{% include '_partials/favori_bouton.html.twig' with {type: 'musique', id: musique.id} only %}</div>
+                <div class="mt-2 d-flex flex-wrap gap-2">
+                    {% include '_partials/favori_bouton.html.twig' with {type: 'musique', id: musique.id} only %}
+                    <a href="{{ musique.urlYoutube }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm s2o-youtube">
+                        <i class="bi bi-youtube"></i> {{ musique.aUnLienYoutube ? 'Écouter sur YouTube' : 'Chercher sur YouTube' }}
+                    </a>
+                </div>
             </div>
             <div class="text-center">
                 <div class="small mb-1" style="color: var(--s2o-muted-on-bg);">Note moyenne</div>
